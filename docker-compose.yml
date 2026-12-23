@@ -1,38 +1,50 @@
-services:
-  web:
-    build: .
-    image: agronexus_web_image
-    container_name: agronexus_web
-    ports:
-      - "8080:80"
-    volumes:
-      - ./:/var/www/html
-    depends_on:
-      - db
+name: agronexus-phase1
 
-  db:
+services:
+  mysql:
     image: mysql:8.0
-    container_name: agronexus_db
-    restart: always
+    restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: agronexus
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change-me}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-agronexus}
+      MYSQL_USER: ${MYSQL_USER:-agronexus}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change-me}
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"
     volumes:
-      - mysql_data:/var/lib/mysql
+      - agronexus_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-change-me}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - agronexus_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
   phpmyadmin:
     image: phpmyadmin/phpmyadmin
-    container_name: agronexus_phpmyadmin
-    restart: always
+    restart: unless-stopped
     ports:
-      - "8081:80"
+      - "127.0.0.1:8081:80"
     environment:
-      PMA_HOST: db
-      MYSQL_ROOT_PASSWORD: root
+      PMA_HOST: mysql
+      PMA_PORT: 3306
     depends_on:
-      - db
+      mysql:
+        condition: service_healthy
 
 volumes:
-  mysql_data:
+  agronexus_mysql_data:
+  agronexus_redis_data:

@@ -1,0 +1,65 @@
+# AgroNexus 2.0
+
+AgroNexus is a modular agricultural marketplace and farmer assistance platform for Pakistani farmers, buyers and experts.
+
+## Phase 1 implemented
+
+- Next.js App Router frontend and Express/TypeScript backend
+- Prisma/MySQL normalized Phase 1 schema
+- HTTP-only JWT access and rotating refresh cookies
+- Registration, login, logout, profile and role-aware dashboard shells
+- Docker Compose infrastructure for MySQL 8, Redis 7 and phpMyAdmin
+- Health endpoints, seed data and automated health testing
+
+## Prerequisites
+
+- Node.js 24
+- npm 11
+- Docker Desktop
+- MySQL 8 and Redis 7 are provided through Docker Compose
+
+## Setup
+
+```powershell
+Copy-Item .env.example .env
+npm install
+npm install --prefix frontend
+npm install --prefix backend
+docker compose up -d
+npm run db:migrate
+npm run db:seed
+npm run dev
+```
+
+Set `DEMO_PASSWORD` in `.env` or the shell before seeding. Demo accounts:
+
+- admin@agronexus.test
+- farmer@agronexus.test
+- buyer@agronexus.test
+- buyer2@agronexus.test
+- expert@agronexus.test
+
+The password is intentionally not committed. Use the local `DEMO_PASSWORD` value.
+
+## Commands
+
+- `npm run dev` - frontend and backend
+- `npm run dev:frontend` - Next.js on port 3000
+- `npm run dev:backend` - Express on port 5000
+- `npm run build`
+- `npm run lint`
+- `npm run test`
+- `npm run db:migrate`
+- `npm run db:seed`
+- `npm run db:studio`
+
+## URLs
+
+- Frontend: http://localhost:3000
+- Backend: http://localhost:5000
+- API health: http://localhost:5000/api/v1/health
+- phpMyAdmin: http://localhost:8081
+
+## Viva preparation
+
+Explain that Next.js provides the typed React interface, Express exposes versioned APIs, Prisma translates domain models into MySQL records, JWT cookies provide session security, Redis is reserved for caching and real-time infrastructure, and Docker Compose gives the project a reproducible local environment.

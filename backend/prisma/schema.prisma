@@ -1,0 +1,481 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  FARMER
+  BUYER
+  EXPERT
+  ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+  PENDING
+}
+
+enum ExpertVerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum CropStatus {
+  PLANNED
+  SOWN
+  GROWING
+  HARVESTED
+  FAILED
+}
+
+enum AuctionStatus {
+  DRAFT
+  SCHEDULED
+  LIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PACKED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum ConsultationStatus {
+  REQUESTED
+  ACCEPTED
+  COMPLETED
+  CANCELLED
+}
+
+enum NotificationType {
+  SYSTEM
+  AUCTION
+  ORDER
+  CONSULTATION
+  COMMUNITY
+  MARKET
+  SECURITY
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  passwordHash String
+  role         UserRole
+  status       AccountStatus @default(ACTIVE)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  profile      Profile?
+  expertProfile ExpertProfile?
+  refreshSessions RefreshSession[]
+  farms        Farm[]
+  products     Product[]
+  auctions     Auction[]
+  bids         Bid[]
+  carts        Cart[]
+  orders       Order[]       @relation("BuyerOrders")
+  reviews      Review[]
+  conversations ConversationParticipant[]
+  messages     Message[]
+  consultations Consultation[] @relation("ExpertConsultations")
+  posts        Post[]
+  comments     Comment[]
+  likes        Like[]
+  notifications Notification[]
+  diseaseReports DiseaseReport[]
+  auditLogs    AuditLog[]
+
+  @@index([role, status])
+}
+
+model Profile {
+  id String @id @default(cuid())
+  userId String @unique
+  fullName String
+  phone String?
+  city String?
+  province String?
+  address String?
+  avatarUrl String?
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ExpertProfile {
+  id String @id @default(cuid())
+  userId String @unique
+  specialization String
+  experienceYears Int @default(0)
+  credentialsUrl String?
+  verificationStatus ExpertVerificationStatus @default(PENDING)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([verificationStatus])
+}
+
+model RefreshSession {
+  id String @id @default(cuid())
+  userId String
+  tokenHash String @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+}
+
+model Farm {
+  id String @id @default(cuid())
+  ownerId String
+  name String
+  city String
+  province String
+  areaDecimal Decimal @db.Decimal(12, 3)
+  areaUnit String
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  crops Crop[]
+  expenses FarmExpense[]
+  tasks FarmTask[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerId, city])
+}
+
+model Crop {
+  id String @id @default(cuid())
+  farmId String
+  name String
+  variety String?
+  status CropStatus @default(PLANNED)
+  sowingDate DateTime?
+  harvestDate DateTime?
+  yieldKg Decimal? @db.Decimal(12, 3)
+  farm Farm @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([farmId, status])
+}
+
+model FarmExpense {
+  id String @id @default(cuid())
+  farmId String
+  description String
+  amount Decimal @db.Decimal(14, 2)
+  expenseDate DateTime
+  farm Farm @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([farmId, expenseDate])
+}
+
+model FarmTask {
+  id String @id @default(cuid())
+  farmId String
+  title String
+  dueAt DateTime
+  completedAt DateTime?
+  farm Farm @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([farmId, dueAt])
+}
+
+model Category {
+  id String @id @default(cuid())
+  name String @unique
+  slug String @unique
+  products Product[]
+  createdAt DateTime @default(now())
+}
+
+model Product {
+  id String @id @default(cuid())
+  sellerId String
+  categoryId String
+  name String
+  description String @db.Text
+  pricePkr Decimal @db.Decimal(14, 2)
+  stock Decimal @db.Decimal(12, 3)
+  weightUnit String @default("KG")
+  active Boolean @default(true)
+  seller User @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images ProductImage[]
+  cartItems CartItem[]
+  orderItems OrderItem[]
+  reviews Review[]
+  auction Auction?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([categoryId, active])
+  @@index([sellerId])
+}
+
+model ProductImage {
+  id String @id @default(cuid())
+  productId String
+  url String
+  altText String?
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model Auction {
+  id String @id @default(cuid())
+  farmerId String
+  productId String @unique
+  startingBidPkr Decimal @db.Decimal(14, 2)
+  currentBidPkr Decimal @db.Decimal(14, 2)
+  status AuctionStatus @default(DRAFT)
+  startsAt DateTime
+  endsAt DateTime
+  farmer User @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  bids Bid[]
+  order Order?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, endsAt])
+}
+
+model Bid {
+  id String @id @default(cuid())
+  auctionId String
+  bidderId String
+  amountPkr Decimal @db.Decimal(14, 2)
+  auction Auction @relation(fields: [auctionId], references: [id], onDelete: Cascade)
+  bidder User @relation(fields: [bidderId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([auctionId, amountPkr])
+  @@index([bidderId, createdAt])
+}
+
+model Cart {
+  id String @id @default(cuid())
+  userId String @unique
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items CartItem[]
+  updatedAt DateTime @updatedAt
+}
+
+model CartItem {
+  id String @id @default(cuid())
+  cartId String
+  productId String
+  quantity Decimal @db.Decimal(12, 3)
+  cart Cart @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([cartId, productId])
+  @@index([productId])
+}
+
+model Order {
+  id String @id @default(cuid())
+  buyerId String
+  auctionId String? @unique
+  status OrderStatus @default(PENDING)
+  subtotalPkr Decimal @db.Decimal(14, 2)
+  buyer User @relation("BuyerOrders", fields: [buyerId], references: [id], onDelete: Restrict)
+  auction Auction? @relation(fields: [auctionId], references: [id], onDelete: Restrict)
+  items OrderItem[]
+  invoice Invoice?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([buyerId, status])
+}
+
+model OrderItem {
+  id String @id @default(cuid())
+  orderId String
+  productId String
+  quantity Decimal @db.Decimal(12, 3)
+  unitPricePkr Decimal @db.Decimal(14, 2)
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Invoice {
+  id String @id @default(cuid())
+  orderId String @unique
+  invoiceNumber String @unique
+  totalPkr Decimal @db.Decimal(14, 2)
+  issuedAt DateTime @default(now())
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model Review {
+  id String @id @default(cuid())
+  productId String
+  userId String
+  rating Int
+  comment String? @db.Text
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([productId, userId])
+  @@index([productId, rating])
+}
+
+model Conversation {
+  id String @id @default(cuid())
+  participants ConversationParticipant[]
+  messages Message[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ConversationParticipant {
+  conversationId String
+  userId String
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([conversationId, userId])
+}
+
+model Message {
+  id String @id @default(cuid())
+  conversationId String
+  senderId String
+  body String @db.Text
+  imageUrl String?
+  sender User @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+model Consultation {
+  id String @id @default(cuid())
+  expertId String
+  farmerName String
+  farmerContact String
+  topic String
+  status ConsultationStatus @default(REQUESTED)
+  scheduledAt DateTime?
+  expert User @relation("ExpertConsultations", fields: [expertId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([expertId, status])
+}
+
+model Post {
+  id String @id @default(cuid())
+  authorId String
+  title String
+  body String @db.Text
+  imageUrl String?
+  reported Boolean @default(false)
+  hidden Boolean @default(false)
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  comments Comment[]
+  likes Like[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([reported, hidden])
+}
+
+model Comment {
+  id String @id @default(cuid())
+  postId String
+  authorId String
+  body String @db.Text
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([postId, createdAt])
+}
+
+model Like {
+  id String @id @default(cuid())
+  postId String
+  userId String
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([postId, userId])
+}
+
+model Notification {
+  id String @id @default(cuid())
+  userId String
+  type NotificationType
+  title String
+  message String
+  readAt DateTime?
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId, readAt])
+}
+
+model DiseaseReport {
+  id String @id @default(cuid())
+  userId String
+  imageUrl String
+  prediction String?
+  confidence Float?
+  status String @default("PENDING")
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model MarketPrice {
+  id String @id @default(cuid())
+  commodity String
+  city String
+  pricePkrPerKg Decimal @db.Decimal(12, 2)
+  source String
+  observedAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([commodity, city, observedAt])
+}
+
+model AuditLog {
+  id String @id @default(cuid())
+  actorId String?
+  action String
+  entityType String
+  entityId String?
+  metadata Json?
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
