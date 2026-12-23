@@ -34,7 +34,11 @@ async function serializeOrder(order: any) {
 async function findOwnedOrder(id: string, userId: string, role: string) {
   const order = await prisma.order.findUnique({
     where: { id },
-    include: { buyer: { include: { profile: true } }, items: { include: { product: { include: { seller: { include: { profile: true } } } } } }, invoice: true },
+    include: {
+      buyer: { select: { id: true, role: true, profile: { select: { fullName: true, city: true } } } },
+      items: { include: { product: { select: { id: true, name: true, weightUnit: true, sellerId: true, seller: { select: { id: true, role: true, profile: { select: { fullName: true, city: true, province: true } } } } } } } },
+      invoice: true,
+    },
   });
   if (!order) throw new AppError(404, "ORDER_NOT_FOUND", "Order not found");
   if (role === "ADMIN") return order;
@@ -48,8 +52,17 @@ ordersRouter.post("/", async (req, res) => {
   const input = checkoutSchema.parse(req.body);
   const idempotencyKey = req.headers["x-idempotency-key"];
   if (typeof idempotencyKey === "string") {
-    const existing = await prisma.order.findFirst({ where: { buyerId: req.auth!.userId, invoice: { invoiceNumber: idempotencyKey } }, include: { items: true, invoice: true } });
-    if (existing) return res.status(200).json({ success: true, data: await serializeOrder(existing), message: "Existing order returned" });
+    const existing = await prisma.checkoutIdempotency.findUnique({
+      where: { buyerId_key: { buyerId: req.auth!.userId, key: idempotencyKey } },
+    });
+    if (existing) {
+      const ids = existing.orderIds as unknown as string[];
+      const orders = await prisma.order.findMany({
+        where: { id: { in: ids }, buyerId: req.auth!.userId },
+        include: { items: { include: { product: true } }, invoice: true },
+      });
+      return res.status(200).json({ success: true, data: await Promise.all(orders.map(serializeOrder)), message: "Existing order returned" });
+    }
   }
 
   const created = await prisma.$transaction(async (tx) => {
@@ -69,9 +82,15 @@ ordersRouter.post("/", async (req, res) => {
       for (const item of items) {
         const product = await tx.product.findUnique({ where: { id: item.productId } });
         if (!product || !product.active) throw new AppError(404, "PRODUCT_NOT_FOUND", "A product is no longer available");
-        if (item.quantity > product.stock) throw new AppError(400, "INSUFFICIENT_STOCK", `${product.name} has insufficient stock`);
+        if (item.quantity.lte(0) || item.quantity.gt(product.stock.minus(product.reservedStock))) {
+          throw new AppError(400, "INSUFFICIENT_STOCK", `${product.name} has insufficient stock`);
+        }
         subtotal = subtotal.plus(product.pricePkr.mul(item.quantity));
-        await tx.product.update({ where: { id: product.id }, data: { stock: { decrement: item.quantity } } });
+        const result = await tx.product.updateMany({
+          where: { id: product.id, active: true, stock: { gte: item.quantity.plus(product.reservedStock) } },
+          data: { stock: { decrement: item.quantity } },
+        });
+        if (result.count !== 1) throw new AppError(409, "STOCK_CHANGED", "Stock changed during checkout");
       }
       const order = await tx.order.create({
         data: {
@@ -99,17 +118,29 @@ ordersRouter.post("/", async (req, res) => {
     return orders;
   });
 
+  if (typeof idempotencyKey === "string") {
+    await prisma.checkoutIdempotency.create({
+      data: { buyerId: req.auth!.userId, key: idempotencyKey, orderIds: created.map((order) => order.id) },
+    }).catch(() => undefined);
+  }
   res.status(201).json({ success: true, data: await Promise.all(created.map(serializeOrder)), message: "Orders placed" });
 });
 
 ordersRouter.get("/", async (req, res) => {
   const role = req.auth!.role;
-  const where = role === "BUYER"
-    ? { buyerId: req.auth!.userId }
-    : role === "FARMER"
-      ? { items: { some: { product: { sellerId: req.auth!.userId } } } }
+  if (!["BUYER", "FARMER", "ADMIN"].includes(role)) throw new AppError(403, "FORBIDDEN", "Market order access is unavailable for this role");
+  const where = role === "BUYER" ? { buyerId: req.auth!.userId }
+    : role === "FARMER" ? { items: { some: { product: { sellerId: req.auth!.userId } } } }
       : {};
-  const orders = await prisma.order.findMany({ where, include: { buyer: { include: { profile: true } }, items: { include: { product: { include: { seller: { include: { profile: true } } } } } }, invoice: true }, orderBy: { createdAt: "desc" } });
+  const orders = await prisma.order.findMany({
+    where,
+    include: {
+      buyer: { select: { id: true, role: true, profile: { select: { fullName: true, city: true } } } },
+      items: { include: { product: { select: { id: true, name: true, weightUnit: true, sellerId: true, seller: { select: { id: true, role: true, profile: { select: { fullName: true, city: true, province: true } } } } } } } },
+      invoice: true,
+    },
+    orderBy: { createdAt: "desc" },
+  });
   res.json({ success: true, data: await Promise.all(orders.map(serializeOrder)), message: "Orders retrieved" });
 });
 
@@ -131,6 +162,14 @@ ordersRouter.patch("/:id/status", async (req, res) => {
   }
 
   const updated = await prisma.$transaction(async (tx) => {
+    const statusResult = await tx.order.updateMany({
+      where: {
+        id: order.id,
+        status: req.auth!.role === "BUYER" ? "PENDING" : { in: ["PENDING", "CONFIRMED", "SHIPPED"] as any },
+      },
+      data: { status: input.status },
+    });
+    if (statusResult.count !== 1) throw new AppError(409, "INVALID_STATUS_TRANSITION", "Order status changed");
     if (input.status === "CANCELLED") {
       for (const item of order.items) {
         await tx.product.update({ where: { id: item.productId }, data: { stock: { increment: item.quantity } } });

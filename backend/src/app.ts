@@ -15,6 +15,9 @@ import path from "path";
 import { productsRouter } from "./modules/products/routes";
 import { cartRouter } from "./modules/cart/routes";
 import { ordersRouter } from "./modules/orders/routes";
+import { auctionsRouter } from "./modules/auctions/routes";
+import { messagesRouter } from "./modules/messages/routes";
+import { notificationsRouter } from "./modules/notifications/routes";
 
 export function createApp() {
   const app = express();
@@ -96,6 +99,9 @@ export function createApp() {
   app.use("/api/v1/products", productsRouter);
   app.use("/api/v1/cart", cartRouter);
   app.use("/api/v1/orders", ordersRouter);
+  app.use("/api/v1/auctions", auctionsRouter);
+  app.use("/api/v1/messages", messagesRouter);
+  app.use("/api/v1/notifications", notificationsRouter);
   app.use(errorHandler);
   return app;
 }

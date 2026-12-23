@@ -1,0 +1,14 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { api } from "@/lib/api";
+
+type Product={id:string;name:string;stock:string};
+export default function AuctionManagement(){
+ const router=useRouter();
+ const [products,setProducts]=useState<Product[]>([]);const [error,setError]=useState("");const [busy,setBusy]=useState(false);
+ useEffect(()=>{const timer=window.setTimeout(()=>{api<Product[]>("/api/v1/products/mine").then(setProducts).catch(e=>setError(e.message))},0);return()=>window.clearTimeout(timer)},[]);
+ async function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();setBusy(true);setError("");const form=new FormData(event.currentTarget);const startsAt=new Date().toISOString();const minutes=Number(form.get("minutes"));try{await api("/api/v1/auctions",{method:"POST",body:JSON.stringify({title:form.get("title"),productId:form.get("productId"),description:form.get("description"),quantity:Number(form.get("quantity")),startingBidPkr:Number(form.get("startingBidPkr")),minimumIncrementPkr:Number(form.get("minimumIncrementPkr")),city:form.get("city"),startsAt,endsAt:new Date(Date.now()+minutes*60000).toISOString()})});router.push("/auctions")}catch(e){setError(e instanceof Error?e.message:"Unable to create auction")}finally{setBusy(false)}}
+ return <main className="min-h-screen bg-[#F6F8F4] px-5 py-10"><form onSubmit={submit} className="mx-auto max-w-3xl rounded-2xl bg-white p-8"><h1 className="text-3xl font-semibold">Create auction</h1>{error&&<p className="mt-4 rounded-lg bg-red-50 p-3 text-red-700">{error}</p>}<div className="mt-6 grid gap-4 md:grid-cols-2">{[["title","Auction title","text"],["startingBidPkr","Starting bid per unit","number"],["minimumIncrementPkr","Minimum bid increment","number"],["quantity","Available quantity","number"],["city","City","text"]].map(([name,label,type])=><label key={name} className="text-sm font-semibold">{label}<input required name={name} type={type} step={type==="number"?"0.001":undefined} className="mt-2 h-12 w-full rounded-lg border px-3"/></label>)}<label className="text-sm font-semibold">Product<select required name="productId" className="mt-2 h-12 w-full rounded-lg border px-3"><option value="">Select product</option>{products.map(p=><option key={p.id} value={p.id}>{p.name} ({p.stock} available)</option>)}</select></label><label className="text-sm font-semibold">Duration<select name="minutes" className="mt-2 h-12 w-full rounded-lg border px-3"><option value="2">2 minutes</option><option value="5">5 minutes</option></select></label><label className="text-sm font-semibold md:col-span-2">Description<textarea required name="description" rows={4} className="mt-2 w-full rounded-lg border p-3"/></label></div><button disabled={busy} className="mt-6 h-12 w-full rounded-lg bg-[#123D2B] font-bold text-white">{busy?"Creating…":"Create auction"}</button></form></main>
+}

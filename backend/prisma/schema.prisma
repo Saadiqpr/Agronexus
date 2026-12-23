@@ -214,6 +214,7 @@ model Product {
   description String @db.Text
   pricePkr Decimal @db.Decimal(14, 2)
   stock Decimal @db.Decimal(12, 3)
+  reservedStock Decimal @db.Decimal(12, 3) @default(0)
   weightUnit String @default("KG")
   city String @default("Lahore")
   province String @default("Punjab")
@@ -243,10 +244,17 @@ model ProductImage {
 
 model Auction {
   id String @id @default(cuid())
+  title String @default("Agricultural Auction")
   farmerId String
   productId String @unique
+  description String @db.Text @default("")
   startingBidPkr Decimal @db.Decimal(14, 2)
   currentBidPkr Decimal @db.Decimal(14, 2)
+  minimumIncrementPkr Decimal @db.Decimal(14, 2) @default(100)
+  quantity Decimal @db.Decimal(12, 3) @default(1)
+  weightUnit String @default("KG")
+  city String @default("Lahore")
+  winnerId String?
   status AuctionStatus @default(DRAFT)
   startsAt DateTime
   endsAt DateTime
@@ -335,6 +343,17 @@ model Invoice {
   totalPkr Decimal @db.Decimal(14, 2)
   issuedAt DateTime @default(now())
   order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model CheckoutIdempotency {
+  id String @id @default(cuid())
+  buyerId String
+  key String
+  orderIds Json
+  createdAt DateTime @default(now())
+
+  @@unique([buyerId, key])
+  @@index([buyerId])
 }
 
 model Review {

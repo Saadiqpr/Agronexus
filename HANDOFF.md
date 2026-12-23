@@ -12,3 +12,4 @@
 - npm test uses a local agronexus_test database for integration cases. Apply migrations there first on a new machine.
 - Farmer dashboard supports creating, editing and removing empty farms, adding and removing crops, and changing their growth stage. Area is entered in acres.
 - Remaining work includes full browser verification, marketplace integration tests and notification/admin UX. Redis, auction bidding, AI, weather and chat remain for later phases.
+- Phase 3 auction, message and notification foundations are implemented. Run full browser verification before declaring the viva workflow complete.

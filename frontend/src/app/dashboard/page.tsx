@@ -4,6 +4,7 @@ import Farms from "./farms";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { LayoutDashboard, LogOut, Package, ShoppingBag, ShoppingCart, Sprout, Wheat } from "lucide-react";
+import { Gavel, MessageCircle } from "lucide-react";
 import { useAuth } from "@/providers/auth-provider";
 
 export default function DashboardPage() {
@@ -19,8 +20,9 @@ export default function DashboardPage() {
         <div className="flex items-center gap-2 font-bold text-green-900"><Sprout /> AgroNexus</div>
         <nav className="mt-10 space-y-2 text-sm">
           <a className="flex items-center gap-3 rounded-lg bg-green-50 px-4 py-3 font-semibold text-green-900" href="/dashboard"><LayoutDashboard size={18} /> Dashboard</a>
-          {user.role === "FARMER" && <><a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="#farms"><Wheat size={18} /> My farms</a><a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="/dashboard/products"><Package size={18} /> My products</a><a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="/dashboard/orders"><ShoppingBag size={18} /> Sales orders</a></>}
-          {user.role === "BUYER" && <><a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="/marketplace"><ShoppingBag size={18} /> Marketplace</a><a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="/cart"><ShoppingCart size={18} /> Shopping cart</a><a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="/dashboard/orders"><Package size={18} /> My orders</a></>}
+          {user.role === "FARMER" && <><a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="#farms"><Wheat size={18} /> My farms</a><a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="/dashboard/products"><Package size={18} /> My products</a><a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="/dashboard/auctions"><Gavel size={18} /> Create auction</a><a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="/dashboard/orders"><ShoppingBag size={18} /> Sales orders</a></>}
+          {user.role === "BUYER" && <><a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="/marketplace"><ShoppingBag size={18} /> Marketplace</a><a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="/auctions"><Gavel size={18} /> Live auctions</a><a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="/cart"><ShoppingCart size={18} /> Shopping cart</a><a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="/dashboard/orders"><Package size={18} /> My orders</a></>}
+          <a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="/messages"><MessageCircle size={18} /> Messages</a>
           <a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="/marketplace"><ShoppingBag size={18} /> Marketplace</a>
         </nav>
         <button onClick={async () => { await logout(); router.replace("/login"); }} className="absolute bottom-6 flex items-center gap-3 px-4 text-sm text-slate-500"><LogOut size={18} /> Logout</button>
