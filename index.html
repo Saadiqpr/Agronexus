@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroNexus | Smart Agriculture</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success animated">
+        <div class="container">
+            <a class="navbar-brand fw-bold pulse" href="index.html">
+                <i class="fa-solid fa-seedling me-2"></i>AgroNexus
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarMain">
+                <ul class="navbar-nav ms-auto">
+                        <li class="nav-item"><a class="nav-link active" href="index.html">Home</a></li>
+                        <li class="nav-item"><a class="nav-link" href="pages/dashboard.html">Dashboard</a></li>
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="farmToolsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">Farm Tools <i class="fa-solid fa-caret-down ms-1 caret"></i></a>
+                            <ul class="dropdown-menu" aria-labelledby="farmToolsDropdown">
+                                <li><a class="dropdown-item" href="pages/disease.html">Disease Detection</a></li>
+                                <li><a class="dropdown-item" href="pages/weather.html">Weather Monitoring</a></li>
+                                <li><a class="dropdown-item" href="pages/pest.html">Pest Detection</a></li>
+                                <li><a class="dropdown-item" href="pages/crop.html">Crop Recommendation</a></li>
+                            </ul>
+                        </li>
+
+                        <li class="nav-item"><a class="nav-link" href="pages/market.html">Market</a></li>
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="supportDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">Support <i class="fa-solid fa-caret-down ms-1 caret"></i></a>
+                            <ul class="dropdown-menu" aria-labelledby="supportDropdown">
+                                <li><a class="dropdown-item" href="pages/community.html">Community</a></li>
+                                <li><a class="dropdown-item" href="pages/expert.html">Expert Consultation</a></li>
+                            </ul>
+                        </li>
+
+                        <li class="nav-item"><a class="nav-link" href="pages/voice.html">AI Assistant</a></li>
+                        <li class="nav-item ms-lg-3">
+                            <a class="btn btn-success btn-sm fw-semibold px-3 text-white" href="register-form.php">Register</a>
+                        </li>
+                    </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Full-bleed hero banner similar to provided design -->
+        <section class="hero-banner hero-banner-local fade-in-down">
+            <div class="hero-overlay"></div>
+            <div class="container py-5">
+                <div class="row align-items-center">
+                    <div class="col-lg-7 text-white">
+                        <span class="hero-badge mb-3 d-inline-block bg-white bg-opacity-10">Smart Agriculture for Modern Farmers</span>
+                        <h1 class="display-4 fw-bold mb-3">Grow Smarter with AgroNexus</h1>
+                        <p class="lead mb-4">AgroNexus brings disease detection, weather monitoring, market insights, and expert support into one simple platform designed for easy farming decisions.</p>
+                        <div class="d-flex flex-wrap gap-3 align-items-center">
+                            <a href="pages/dashboard.html" class="btn btn-success btn-lg px-4 py-2 fw-semibold shadow-sm">Find Out More</a>
+                            <a href="register-form.php" class="btn btn-outline-light btn-lg px-4 py-2 fw-semibold">Register Now</a>
+                            <a href="#about" class="btn btn-light btn-lg px-4 py-2 fw-semibold">Join Us Now</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Feature strip that overlaps the hero (cards) -->
+        <section class="feature-strip mb-5">
+            <div class="container">
+                <div class="d-flex justify-content-center">
+                    <div class="feature-cards shadow rounded-4 d-flex align-items-stretch flex-wrap">
+                        <a href="pages/dashboard.html" class="feature-item">
+                            <div class="feature-icon mx-auto mb-2"><i class="fa-solid fa-chart-line fa-2x"></i></div>
+                            <div class="fw-semibold">Dashboard</div>
+                            <small class="text-muted">Overview & Insights</small>
+                        </a>
+                        <a href="pages/disease.html" class="feature-item">
+                            <div class="feature-icon mx-auto mb-2"><i class="fa-solid fa-microscope fa-2x"></i></div>
+                            <div class="fw-semibold">Disease Detection</div>
+                            <small class="text-muted">Identify crop issues</small>
+                        </a>
+                        <a href="pages/weather.html" class="feature-item">
+                            <div class="feature-icon mx-auto mb-2"><i class="fa-solid fa-cloud-sun fa-2x"></i></div>
+                            <div class="fw-semibold">Weather Monitoring</div>
+                            <small class="text-muted">Local forecasts</small>
+                        </a>
+                        <a href="pages/pest.html" class="feature-item">
+                            <div class="feature-icon mx-auto mb-2"><i class="fa-solid fa-bug fa-2x"></i></div>
+                            <div class="fw-semibold">Pest Detection</div>
+                            <small class="text-muted">Protect your crops</small>
+                        </a>
+                        <a href="pages/crop.html" class="feature-item">
+                            <div class="feature-icon mx-auto mb-2"><i class="fa-solid fa-seedling fa-2x"></i></div>
+                            <div class="fw-semibold">Crop Recommendation</div>
+                            <small class="text-muted">Best-fit crops</small>
+                        </a>
+                        <a href="pages/market.html" class="feature-item active-feature">
+                            <div class="feature-icon mx-auto mb-2 text-white bg-success"><i class="fa-solid fa-tags fa-2x"></i></div>
+                            <div class="fw-semibold">Market Analysis</div>
+                            <small class="text-muted">Price & trends</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About us and quick links -->
+        <section id="about" class="about-us py-5">
+            <div class="container">
+                <div class="row align-items-center g-4">
+                    <div class="col-lg-6">
+                        <h3 class="section-title">About AgroNexus</h3>
+                        <p class="section-subtitle text-muted">AgroNexus is a simple, farmer-focused platform that combines near-real-time alerts, disease detection, weather forecasting, and market insights to help smallholder farmers make better decisions. We focus on practical tools that work offline and in local languages.</p>
+                        <a href="pages/expert.html" class="btn btn-agro mt-3">Learn More</a>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="about-visual p-4 text-white">
+                            <div class="about-visual-overlay"></div>
+                            <div class="position-relative z-1">
+                                <div class="row g-3">
+                                    <div class="col-6">
+                                        <a href="pages/community.html" class="d-block p-3 feature-card text-center">Community<br/><small class="text-muted">Share & Learn</small></a>
+                                    </div>
+                                    <div class="col-6">
+                                        <a href="pages/voice.html" class="d-block p-3 feature-card text-center">AI Assistant<br/><small class="text-muted">Voice Q&A</small></a>
+                                    </div>
+                                    <div class="col-6">
+                                        <a href="pages/market.html" class="d-block p-3 feature-card text-center">Market<br/><small class="text-muted">Prices</small></a>
+                                    </div>
+                                    <div class="col-6">
+                                        <a href="pages/disease.html" class="d-block p-3 feature-card text-center">Disease<br/><small class="text-muted">Analysis</small></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-5 reveal-section platform-highlights-section">
+            <div class="container">
+                <div class="text-center mb-4">
+                    <span class="section-pill section-pill-green mb-3 d-inline-flex align-items-center gap-2"><i class="fa-solid fa-sparkles"></i> Platform Highlights</span>
+                    <h3 class="section-title">What AgroNexus Helps With</h3>
+                    <p class="section-subtitle mx-auto mb-0">A longer landing page gives visitors a better overview of the platform before they jump into the tools.</p>
+                </div>
+                <div class="row g-4">
+                    <div class="col-md-6 col-lg-3">
+                        <div class="impact-card impact-card-one p-4 h-100 text-center">
+                            <div class="impact-num">01</div>
+                            <div class="impact-icon"><i class="fa-solid fa-bolt-lightning"></i></div>
+                            <h5>Faster Decisions</h5>
+                            <p>Use weather, crops, and market data to act sooner and with more confidence.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="impact-card impact-card-two p-4 h-100 text-center">
+                            <div class="impact-num">02</div>
+                            <div class="impact-icon"><i class="fa-solid fa-shield-heart"></i></div>
+                            <h5>Better Protection</h5>
+                            <p>Spot disease and pest risks early before they spread across the field.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="impact-card impact-card-three p-4 h-100 text-center">
+                            <div class="impact-num">03</div>
+                            <div class="impact-icon"><i class="fa-solid fa-people-group"></i></div>
+                            <h5>Community Support</h5>
+                            <p>Learn from other farmers, ask questions, and share what works in your area.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="impact-card impact-card-four p-4 h-100 text-center">
+                            <div class="impact-num">04</div>
+                            <div class="impact-icon"><i class="fa-solid fa-layer-group"></i></div>
+                            <h5>Simple Workflow</h5>
+                            <p>Everything is arranged in one place so the tools are easy to find and use.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-5 reveal-section">
+            <div class="container">
+                <div class="row align-items-center g-4">
+                    <div class="col-lg-5">
+                        <span class="section-pill mb-3 d-inline-flex align-items-center gap-2"><i class="fa-solid fa-diagram-project"></i> How It Works</span>
+                        <h3 class="section-title">Three simple steps to get started</h3>
+                        <p class="section-subtitle">The page should feel informative, not cramped. These cards create breathing room while adding useful content below the fold.</p>
+                    </div>
+                    <div class="col-lg-7">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="step-card step-card-one p-4 h-100">
+                                    <div class="step-icon">1</div>
+                                    <h5>Open a module</h5>
+                                    <p class="mb-0">Choose disease, weather, market, or community tools.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="step-card step-card-two p-4 h-100">
+                                    <div class="step-icon">2</div>
+                                    <h5>Check insights</h5>
+                                    <p class="mb-0">Review the data and quick recommendations for your farm.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="step-card step-card-three p-4 h-100">
+                                    <div class="step-icon">3</div>
+                                    <h5>Take action</h5>
+                                    <p class="mb-0">Use the recommendations to plan your next move confidently.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-5 bg-light reveal-section">
+            <div class="container">
+                <div class="row g-4 align-items-stretch">
+                    <div class="col-lg-4">
+                        <div class="stat-panel p-4 h-100 text-white">
+                            <span class="section-pill section-pill-dark mb-3 d-inline-flex align-items-center gap-2"><i class="fa-solid fa-chart-simple"></i> Quick Stats</span>
+                            <h3 class="mb-3">Live snapshot</h3>
+                            <div class="row g-3">
+                                <div class="col-6"><div class="stat-box"><span class="stat-value">120+</span><small>Farmers</small></div></div>
+                                <div class="col-6"><div class="stat-box"><span class="stat-value">24</span><small>Crops</small></div></div>
+                                <div class="col-6"><div class="stat-box"><span class="stat-value">3</span><small>Alerts</small></div></div>
+                                <div class="col-6"><div class="stat-box"><span class="stat-value">8</span><small>Modules</small></div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-8">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <a href="pages/market.html" class="story-card story-card-market d-block p-4 h-100">
+                                    <small class="text-success fw-semibold">Market Focus</small>
+                                    <h5 class="mt-2">Track crop prices before selling</h5>
+                                    <p class="mb-0 text-muted">Stay aware of price movement and choose the best time to sell.</p>
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="pages/weather.html" class="story-card story-card-weather d-block p-4 h-100">
+                                    <small class="text-success fw-semibold">Weather Support</small>
+                                    <h5 class="mt-2">Plan around forecasts and alerts</h5>
+                                    <p class="mb-0 text-muted">Use weather updates to plan irrigation, spraying, and harvesting.</p>
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="pages/expert.html" class="story-card story-card-expert d-block p-4 h-100">
+                                    <small class="text-success fw-semibold">Expert Help</small>
+                                    <h5 class="mt-2">Get guidance when you need it</h5>
+                                    <p class="mb-0 text-muted">Talk to experts for practical, real-world farming advice.</p>
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="pages/voice.html" class="story-card story-card-voice d-block p-4 h-100">
+                                    <small class="text-success fw-semibold">Voice Assistant</small>
+                                    <h5 class="mt-2">Ask questions in a simple way</h5>
+                                    <p class="mb-0 text-muted">Use the voice assistant page to explore features quickly.</p>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-5 reveal-section">
+            <div class="container">
+                <div class="text-center mb-4">
+                    <span class="section-pill mb-3 d-inline-flex align-items-center gap-2"><i class="fa-solid fa-message"></i> Farmer Feedback</span>
+                    <h3 class="section-title">Farmer Feedback</h3>
+                    <p class="section-subtitle mx-auto mb-0">A few short testimonials help the page feel fuller and more trustworthy.</p>
+                </div>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="testimonial-card testimonial-card-one p-4 h-100">
+                            <div class="testimonial-top"><i class="fa-solid fa-quote-left"></i></div>
+                            <p>“The disease page saved my crop by helping me react early.”</p>
+                            <strong>Local Farmer</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="testimonial-card testimonial-card-two p-4 h-100">
+                            <div class="testimonial-top"><i class="fa-solid fa-quote-left"></i></div>
+                            <p>“Weather and market tools are the two pages I visit most.”</p>
+                            <strong>Vegetable Grower</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="testimonial-card testimonial-card-three p-4 h-100">
+                            <div class="testimonial-top"><i class="fa-solid fa-quote-left"></i></div>
+                            <p>“The platform is simple, clean, and easy to explain to others.”</p>
+                            <strong>Field User</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="py-4">
+        <div class="container text-center text-muted">
+            <small>AgroNexus smart agriculture project</small>
+        </div>
+    </footer>
+
+    <script src="js/script.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

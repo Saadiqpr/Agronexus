@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather - AgroNexus</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="weather-page">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-success animated">
+    <div class="container">
+        <a class="navbar-brand fw-bold pulse" href="../index.html"><i class="fa-solid fa-seedling me-2"></i>AgroNexus</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarMain">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="../index.html">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="farmToolsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">Farm Tools <i class="fa-solid fa-caret-down ms-1 caret"></i></a>
+                    <ul class="dropdown-menu" aria-labelledby="farmToolsDropdown">
+                        <li><a class="dropdown-item" href="disease.html">Disease Detection</a></li>
+                        <li><a class="dropdown-item" href="weather.html">Weather Monitoring</a></li>
+                        <li><a class="dropdown-item" href="pest.html">Pest Detection</a></li>
+                        <li><a class="dropdown-item" href="crop.html">Crop Recommendation</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item"><a class="nav-link" href="market.html">Market</a></li>
+                <li class="nav-item ms-lg-2">
+                    <a class="btn btn-success btn-sm fw-semibold px-3 text-white" href="../register-form.php">Register</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="supportDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">Support <i class="fa-solid fa-caret-down ms-1 caret"></i></a>
+                    <ul class="dropdown-menu" aria-labelledby="supportDropdown">
+                        <li><a class="dropdown-item" href="community.html">Community</a></li>
+                        <li><a class="dropdown-item" href="expert.html">Expert Consultation</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item"><a class="nav-link" href="voice.html">AI Assistant</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-5 weather-main fade-in-down delay-1">
+    <section class="weather-hero p-4 p-md-5 mb-4">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7 text-white">
+                <span class="section-pill section-pill-dark mb-3 d-inline-flex align-items-center gap-2"><i class="fa-solid fa-cloud-sun"></i> Weather Monitoring</span>
+                <h1 class="display-5 fw-bold mb-3">Plan your farm work with weather insight</h1>
+                <p class="lead mb-0">Use live conditions, rainfall estimates, and short forecasts to decide when to irrigate, spray, harvest, or protect your crops.</p>
+            </div>
+            <div class="col-lg-5">
+                <div class="weather-summary-card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <small class="text-muted">Current location</small>
+                            <h4 class="mb-0 text-success">Lahore</h4>
+                        </div>
+                        <div class="weather-badge"><i class="fa-solid fa-sun me-2"></i>Mostly Sunny</div>
+                    </div>
+                    <div class="row g-3 text-center">
+                        <div class="col-6"><div class="weather-mini-card"><i class="fa-solid fa-temperature-three-quarters text-danger"></i><span>28°C</span><small>Temperature</small></div></div>
+                        <div class="col-6"><div class="weather-mini-card"><i class="fa-solid fa-droplet text-primary"></i><span>65%</span><small>Humidity</small></div></div>
+                        <div class="col-6"><div class="weather-mini-card"><i class="fa-solid fa-cloud-rain text-info"></i><span>20%</span><small>Rain Chance</small></div></div>
+                        <div class="col-6"><div class="weather-mini-card"><i class="fa-solid fa-wind text-secondary"></i><span>10 km/h</span><small>Wind</small></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="mb-4">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="weather-panel p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <div>
+                            <span class="section-pill mb-2 d-inline-flex align-items-center gap-2"><i class="fa-solid fa-chart-line"></i> Forecast</span>
+                            <h3 class="section-title mb-0">Next 5 days</h3>
+                        </div>
+                        <small class="text-muted">Updated just now</small>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-6 col-md-4 col-xl-2"><div class="forecast-card forecast-card-sun p-3 text-center"><h6>Mon</h6><i class="fa-solid fa-sun fa-2x text-warning my-2"></i><p class="mb-0 fw-semibold">31°C</p><small>Sunny</small></div></div>
+                        <div class="col-6 col-md-4 col-xl-2"><div class="forecast-card forecast-card-cloud p-3 text-center"><h6>Tue</h6><i class="fa-solid fa-cloud-sun fa-2x text-success my-2"></i><p class="mb-0 fw-semibold">29°C</p><small>Partly Cloudy</small></div></div>
+                        <div class="col-6 col-md-4 col-xl-2"><div class="forecast-card forecast-card-rain p-3 text-center"><h6>Wed</h6><i class="fa-solid fa-cloud-rain fa-2x text-primary my-2"></i><p class="mb-0 fw-semibold">25°C</p><small>Light Rain</small></div></div>
+                        <div class="col-6 col-md-4 col-xl-2"><div class="forecast-card forecast-card-sun p-3 text-center"><h6>Thu</h6><i class="fa-solid fa-sun fa-2x text-warning my-2"></i><p class="mb-0 fw-semibold">29°C</p><small>Sunny</small></div></div>
+                        <div class="col-6 col-md-4 col-xl-2"><div class="forecast-card forecast-card-cloud p-3 text-center"><h6>Fri</h6><i class="fa-solid fa-cloud fa-2x text-secondary my-2"></i><p class="mb-0 fw-semibold">26°C</p><small>Cloudy</small></div></div>
+                        <div class="col-6 col-md-4 col-xl-2"><div class="forecast-card forecast-card-rain p-3 text-center"><h6>Sat</h6><i class="fa-solid fa-cloud-showers-heavy fa-2x text-info my-2"></i><p class="mb-0 fw-semibold">24°C</p><small>Showers</small></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="weather-panel weather-alert-panel p-4 h-100">
+                    <span class="section-pill section-pill-dark mb-3 d-inline-flex align-items-center gap-2"><i class="fa-solid fa-triangle-exclamation"></i> Farm Alerts</span>
+                    <h3 class="text-white mb-3">Action tips</h3>
+                    <ul class="weather-tips list-unstyled mb-0">
+                        <li><i class="fa-solid fa-check"></i> Best irrigation window: early morning</li>
+                        <li><i class="fa-solid fa-check"></i> Keep spray activities before rain-free hours</li>
+                        <li><i class="fa-solid fa-check"></i> Harvest sensitive crops before Friday showers</li>
+                        <li><i class="fa-solid fa-check"></i> Watch humidity for fungal risk</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="mb-4">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="weather-info-card p-4 h-100">
+                    <h5><i class="fa-solid fa-water text-primary me-2"></i>Rainfall probability</h5>
+                    <div class="progress my-3" style="height: 12px;">
+                        <div class="progress-bar bg-info" style="width: 20%;"></div>
+                    </div>
+                    <p class="mb-0 text-muted">Low rain risk today, moderate risk in the middle of the week.</p>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="weather-info-card p-4 h-100">
+                    <h5><i class="fa-solid fa-leaf text-success me-2"></i>Best activity time</h5>
+                    <p class="mb-2">6:00 AM to 9:00 AM</p>
+                    <small class="text-muted">Cooler temperatures and lower wind help with spraying and field work.</small>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="weather-info-card p-4 h-100">
+                    <h5><i class="fa-solid fa-bolt text-warning me-2"></i>Current advisory</h5>
+                    <p class="mb-2">Heat is moderate, but humidity is rising.</p>
+                    <small class="text-muted">Monitor crops for fungal stress and avoid overwatering.</small>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<button onclick="window.location.href='voice.html'"
+style="position: fixed; bottom: 20px; right: 20px;
+background-color: #2e7d32; color: white; border: none;
+border-radius: 50%; width: 60px; height: 60px;
+font-size: 24px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
+🤖
+</button>
+
+<script src="../js/script.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

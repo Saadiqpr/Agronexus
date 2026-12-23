@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Recommendation - AgroNexus</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="../css/style.css">
+
+</head>
+
+<body style="background-color:#f1f8e9;">
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-success animated">
+    <div class="container">
+        <a class="navbar-brand fw-bold pulse" href="../index.html">
+            <i class="fa-solid fa-seedling me-2"></i>AgroNexus
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarMain">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="../index.html">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="farmToolsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">Farm Tools <i class="fa-solid fa-caret-down ms-1 caret"></i></a>
+                    <ul class="dropdown-menu" aria-labelledby="farmToolsDropdown">
+                        <li><a class="dropdown-item" href="disease.html">Disease Detection</a></li>
+                        <li><a class="dropdown-item" href="weather.html">Weather Monitoring</a></li>
+                        <li><a class="dropdown-item" href="pest.html">Pest Detection</a></li>
+                        <li><a class="dropdown-item" href="crop.html">Crop Recommendation</a></li>
+                    </ul>
+                </li>
+
+                <li class="nav-item"><a class="nav-link" href="market.html">Market</a></li>
+                <li class="nav-item ms-lg-2">
+                    <a class="btn btn-success btn-sm fw-semibold px-3 text-white" href="../register-form.php">Register</a>
+                </li>
+
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="supportDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">Support <i class="fa-solid fa-caret-down ms-1 caret"></i></a>
+                    <ul class="dropdown-menu" aria-labelledby="supportDropdown">
+                        <li><a class="dropdown-item" href="community.html">Community</a></li>
+                        <li><a class="dropdown-item" href="expert.html">Expert Consultation</a></li>
+                    </ul>
+                </li>
+
+                <li class="nav-item"><a class="nav-link active" href="crop.html">Crop</a></li>
+                <li class="nav-item"><a class="nav-link" href="voice.html">AI Assistant</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- MAIN -->
+<div class="container mt-5 fade-in-left delay-2">
+    <h2 class="text-success mb-4">Crop Recommendation System</h2>
+
+    <div class="card p-4 shadow">
+
+        <label class="form-label">Soil Type</label>
+        <input type="text" class="form-control mb-3" placeholder="e.g Sandy">
+
+        <label class="form-label">Season</label>
+        <select class="form-control mb-3">
+            <option>Summer</option>
+            <option>Winter</option>
+        </select>
+
+        <button class="btn btn-success">Get Recommendation</button>
+
+        <div class="mt-4">
+            <h5>Suggested Crop: 🌾 Wheat</h5>
+            <p>Reason: Suitable for your soil and season.</p>
+        </div>
+
+    </div>
+</div>
+
+<!-- AI BUTTON -->
+<button onclick="window.location.href='voice.html'" 
+style="position: fixed; bottom: 20px; right: 20px; 
+background-color: #2e7d32; color: white; border: none; 
+border-radius: 50%; width: 60px; height: 60px; font-size: 24px;">
+🤖
+</button>
+
+<!-- Bootstrap JS -->
+<script src="../js/script.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
