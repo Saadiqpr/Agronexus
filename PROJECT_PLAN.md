@@ -7,7 +7,7 @@ Authentication screens and API, role-aware dashboard shell, normalized database 
 ## Pending phases
 
 1. Complete farm management and crop tracking.
-2. Add marketplace, cart, orders, invoices, reviews and inventory.
+2. Marketplace, cart, checkout, order management and PDF invoices are implemented; browser and integration test coverage is in progress.
 3. Add auctions, Socket.IO bidding and automatic order generation.
 4. Add expert consultation and private real-time chat.
 5. Add community, reporting and moderation.

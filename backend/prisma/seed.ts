@@ -45,6 +45,50 @@ async function main() {
     });
   }
 
+  const productListings = [
+    ["Premium Basmati Rice","Faisalabad","Punjab",155,500,"KG","Fresh Produce"],
+    ["Punjab Wheat","Lahore","Punjab",85,1000,"KG","Crops"],
+    ["Multan Chaunsa Mango","Multan","Punjab",220,300,"KG","Fresh Produce"],
+    ["Sindhri Mango","Mirpur Khas","Sindh",180,250,"KG","Fresh Produce"],
+    ["Fresh Potatoes","Okara","Punjab",95,800,"KG","Fresh Produce"],
+    ["Red Onions","Sukkur","Sindh",110,600,"KG","Fresh Produce"],
+    ["Fresh Tomatoes","Kasur","Punjab",75,400,"KG","Fresh Produce"],
+    ["Cotton","Bahawalpur","Punjab",340,250,"KG","Crops"],
+    ["Sugarcane","Jhang","Punjab",32,5000,"KG","Crops"],
+    ["Yellow Maize","Sahiwal","Punjab",78,1200,"KG","Crops"],
+    ["Green Chillies","Hyderabad","Sindh",180,150,"KG","Fresh Produce"],
+    ["Garlic","Quetta","Balochistan",420,200,"KG","Fresh Produce"],
+    ["Kinnow","Sargodha","Punjab",130,900,"KG","Fresh Produce"],
+    ["Chickpeas","Dera Ghazi Khan","Punjab",210,350,"KG","Seeds"],
+    ["Mustard Seeds","Rahim Yar Khan","Punjab",240,180,"KG","Seeds"],
+  ] as const;
+  const sellerEmails = ["farmer@agronexus.test","farmer2@agronexus.test","farmer3@agronexus.test"];
+  for (let index = 0; index < productListings.length; index++) {
+    const [name, city, province, price, stock, weightUnit, categoryName] = productListings[index];
+    const seller = await prisma.user.findUnique({ where: { email: sellerEmails[index % sellerEmails.length] } });
+    const category = await prisma.category.findUnique({ where: { name: categoryName } });
+    if (!seller || !category) continue;
+    const product = await prisma.product.upsert({
+      where: { id: `demo-product-${index + 1}` },
+      update: { name, city, province, pricePkr: price, stock, weightUnit, active: true, categoryId: category.id },
+      create: {
+        id: `demo-product-${index + 1}`,
+        sellerId: seller.id,
+        categoryId: category.id,
+        name,
+        description: `Locally sourced ${name.toLowerCase()} from ${city}, ${province}. Demonstration listing for AgroNexus.`,
+        pricePkr: price,
+        stock,
+        weightUnit,
+        city,
+        province,
+        active: true,
+      },
+    });
+    const imageCount = await prisma.productImage.count({ where: { productId: product.id } });
+    if (!imageCount) await prisma.productImage.create({ data: { productId: product.id, url: "/fields.jpg", altText: name } });
+  }
+
   const farmer = await prisma.user.findUnique({ where: { email: "farmer@agronexus.test" } });
   if (farmer) {
     const farm = await prisma.farm.upsert({

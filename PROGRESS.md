@@ -5,4 +5,7 @@
 - Production builds and lint passed. 13 backend tests passed.
 - Local farmer login, authenticated farm list and logout verified.
 - Redis disabled locally. Docker deployment remains unverified.
+- Phase 2 migration applied to the development MariaDB database.
+- 15 realistic agricultural products seeded.
+- Marketplace, cart, checkout, order status and invoice routes compiled and were smoke-checked locally.
 - See HANDOFF.md for start commands and pending work.

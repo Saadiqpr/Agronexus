@@ -11,6 +11,17 @@ AgroNexus is a modular agricultural marketplace and farmer assistance platform f
 - Docker Compose infrastructure for MySQL 8, Redis 7 and phpMyAdmin
 - Health endpoints, seed data and automated health testing
 
+## Phase 2 implemented
+
+- Redesigned public landing page and role-aware navigation
+- Agricultural marketplace search, filtering and product details
+- Farmer product listing management
+- Persistent buyer cart
+- Transactional checkout with cash on delivery
+- Split seller orders, status transitions and inventory restoration
+- PDF invoice downloads
+- 15 realistic seeded marketplace listings
+
 ## Prerequisites
 
 - Node.js 24

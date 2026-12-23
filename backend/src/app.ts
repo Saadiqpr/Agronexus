@@ -11,6 +11,10 @@ import { usersRouter } from "./modules/users/users.routes";
 import { csrfProtection } from "./middleware/csrf";
 import { errorHandler } from "./middleware/error";
 import { logger } from "./utils/logger";
+import path from "path";
+import { productsRouter } from "./modules/products/routes";
+import { cartRouter } from "./modules/cart/routes";
+import { ordersRouter } from "./modules/orders/routes";
 
 export function createApp() {
   const app = express();
@@ -19,6 +23,7 @@ export function createApp() {
   app.use(cors({ origin: env.FRONTEND_URL, credentials: true }));
   app.use(express.json({ limit: "1mb" }));
   app.use(cookieParser());
+  app.use("/uploads", express.static(path.resolve(process.cwd(), "uploads")));
   app.use((req, _res, next) => {
     logger.info("HTTP request", { method: req.method, path: req.path });
     next();
@@ -27,6 +32,36 @@ export function createApp() {
 
   app.get("/api/v1/health", (_req, res) => {
     res.json({ success: true, data: { status: "ok" }, message: "Application is available" });
+  });
+  app.get("/api/v1/public/platform", async (_req, res) => {
+    const [farmers, buyers, products] = await Promise.all([
+      prisma.user.count({ where: { role: "FARMER", status: "ACTIVE" } }),
+      prisma.user.count({ where: { role: "BUYER", status: "ACTIVE" } }),
+      prisma.product.count({ where: { active: true, stock: { gt: 0 } } }),
+    ]);
+    const featured = await prisma.product.findMany({
+      where: { active: true, stock: { gt: 0 } },
+      include: { seller: { include: { profile: true } }, category: true, images: true },
+      take: 6,
+      orderBy: { createdAt: "desc" },
+    });
+    res.json({
+      success: true,
+      data: {
+        stats: { farmers, buyers, products },
+        featured: featured.map((product) => ({
+          ...product,
+          pricePkr: product.pricePkr.toString(),
+          stock: product.stock.toString(),
+          seller: {
+            id: product.seller.id,
+            role: product.seller.role,
+            profile: product.seller.profile,
+          },
+        })),
+      },
+      message: "Platform information retrieved",
+    });
   });
   app.get("/api/v1/health/ready", async (_req, res) => {
     try {
@@ -58,6 +93,9 @@ export function createApp() {
   app.use("/api/v1/auth", authRouter);
   app.use("/api/v1/users", usersRouter);
   app.use("/api/v1/farms", farmsRouter);
+  app.use("/api/v1/products", productsRouter);
+  app.use("/api/v1/cart", cartRouter);
+  app.use("/api/v1/orders", ordersRouter);
   app.use(errorHandler);
   return app;
 }

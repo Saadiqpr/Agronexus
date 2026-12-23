@@ -5,10 +5,11 @@ export class ApiError extends Error {
 }
 
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
   const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}${path}`, {
     ...options,
     credentials: "include",
-    headers: { "Content-Type": "application/json", ...options.headers },
+    headers: isFormData ? options.headers : { "Content-Type": "application/json", ...options.headers },
   });
   const body = await response.json();
   if (!response.ok) {
