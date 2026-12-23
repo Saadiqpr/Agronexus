@@ -1,5 +1,6 @@
 "use client";
 
+import Farms from "./farms";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { LayoutDashboard, LogOut, Sprout, Wheat } from "lucide-react";
@@ -16,15 +17,18 @@ export default function DashboardPage() {
     <main className="min-h-screen bg-[#f7f8f3]">
       <aside className="fixed left-0 top-0 h-full w-64 border-r border-slate-200 bg-white p-6 max-md:hidden">
         <div className="flex items-center gap-2 font-bold text-green-900"><Sprout /> AgroNexus</div>
-        <nav className="mt-10 space-y-2 text-sm"><a className="flex items-center gap-3 rounded-lg bg-green-50 px-4 py-3 font-semibold text-green-900" href="#"><LayoutDashboard size={18} /> Dashboard</a>{user.role === "FARMER" && <a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="#"><Wheat size={18} /> My farms</a>}</nav>
+        <nav className="mt-10 space-y-2 text-sm"><a className="flex items-center gap-3 rounded-lg bg-green-50 px-4 py-3 font-semibold text-green-900" href="/dashboard"><LayoutDashboard size={18} /> Dashboard</a>{user.role === "FARMER" && <a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="#farms"><Wheat size={18} /> My farms</a>}</nav>
         <button onClick={async () => { await logout(); router.replace("/login"); }} className="absolute bottom-6 flex items-center gap-3 px-4 text-sm text-slate-500"><LogOut size={18} /> Logout</button>
       </aside>
       <section className="p-6 md:ml-64 md:p-10">
-        <header><p className="text-sm text-slate-500">{user.role} workspace</p><h1 className="mt-1 text-3xl font-semibold">Welcome to AgroNexus</h1></header>
+        <button className="mb-5 md:hidden" onClick={async()=>{await logout(); router.replace("/login")}}>Sign out</button>
+        {user.role==="FARMER"?<Farms/>:<><header><p className="text-sm text-slate-500">{user.role} workspace</p><h1 className="mt-1 text-3xl font-semibold">Welcome to AgroNexus</h1></header>
         <div className="mt-8 grid gap-5 md:grid-cols-3">
           {[["Account", user.role], ["Profile", "Active"], ["Platform access", "Ready"]].map(([title, value]) => <article key={title} className="rounded-2xl border border-slate-200 bg-white p-6"><p className="text-sm text-slate-500">{title}</p><p className="mt-3 text-2xl font-semibold">{value}</p></article>)}
         </div>
+        </>}
       </section>
     </main>
   );
 }
+

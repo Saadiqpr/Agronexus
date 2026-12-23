@@ -5,6 +5,7 @@ const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().default(5000),
   DATABASE_URL: z.string().min(1),
+  REDIS_ENABLED: z.enum(["true", "false"]).default("true"),
   REDIS_URL: z.string().default("redis://127.0.0.1:6379"),
   FRONTEND_URL: z.string().url().default("http://localhost:3000"),
   JWT_ACCESS_SECRET: z.string().min(32),
@@ -13,3 +14,4 @@ const schema = z.object({
 });
 
 export const env = schema.parse(process.env);
+

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import { requireAuth } from "../../middleware/auth";
 import { loginHandler, logoutHandler, meHandler, refreshHandler, registerHandler } from "./auth.controller";
 
@@ -18,3 +18,4 @@ authRouter.post("/login", loginLimiter, loginHandler);
 authRouter.post("/logout", logoutHandler);
 authRouter.post("/refresh", refreshHandler);
 authRouter.get("/me", requireAuth, meHandler);
+

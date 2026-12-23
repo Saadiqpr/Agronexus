@@ -11,14 +11,15 @@ export default function Home() {
       <section className="mx-auto grid min-h-[70vh] max-w-6xl items-center px-6 md:grid-cols-2">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[.2em] text-lime-300">Pakistan&apos;s agricultural network</p>
-          <h1 className="mt-5 text-5xl font-semibold leading-tight md:text-7xl">Grow smarter. Trade better.</h1>
-          <p className="mt-6 max-w-xl text-lg text-white/70">A centralized marketplace and decision platform for farmers, buyers and agricultural experts.</p>
+          <h1 className="mt-5 text-5xl font-semibold leading-tight md:text-7xl">Track every field.</h1>
+          <p className="mt-6 max-w-xl text-lg text-white/70">Record your land, plan new crops and follow each planting from sowing to harvest.</p>
         </div>
-        <div className="mt-10 rounded-3xl border border-white/10 bg-white/5 p-8">
-          <p className="text-sm text-white/60">Phase 1 platform</p>
-          <p className="mt-3 text-3xl font-semibold">Secure accounts<br />Connected farming</p>
+        <div className="mt-10 flex min-h-96 flex-col justify-end rounded-3xl bg-cover bg-center p-8" style={{backgroundImage:"linear-gradient(transparent,#072e20),url(/fields.jpg)"}} data-image="fields">
+          <p className="text-sm text-white/60">Farm management</p>
+          <p className="mt-3 text-3xl font-semibold">Your land, crops and harvests</p>
         </div>
       </section>
     </main>
   );
 }
+

@@ -84,6 +84,7 @@ async function main() {
     ["Maize", "Lahore", 78],
   ] as const) {
     await prisma.marketPrice.upsert({
+      where: { id: `demo-price-${record[0].toLowerCase()}-${record[1].toLowerCase()}` },
       update: { pricePkrPerKg: record[2], observedAt: new Date() },
       create: {
         id: `demo-price-${record[0].toLowerCase()}-${record[1].toLowerCase()}`,
@@ -99,3 +100,4 @@ async function main() {
 }
 
 main().finally(() => prisma.$disconnect());
+

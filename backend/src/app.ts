@@ -1,3 +1,4 @@
+import { farmsRouter } from "./modules/farms/routes";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -30,6 +31,9 @@ export function createApp() {
   app.get("/api/v1/health/ready", async (_req, res) => {
     try {
       await prisma.$queryRaw`SELECT 1`;
+      if (env.REDIS_ENABLED === "false" && env.NODE_ENV !== "production") {
+        return res.json({ success: true, data: { database: "connected", redis: "disabled" }, message: "Database ready" });
+      }
       let redisReady = true;
       try {
         if (redis.status === "wait") await redis.connect();
@@ -53,6 +57,9 @@ export function createApp() {
 
   app.use("/api/v1/auth", authRouter);
   app.use("/api/v1/users", usersRouter);
+  app.use("/api/v1/farms", farmsRouter);
   app.use(errorHandler);
   return app;
 }
+
+

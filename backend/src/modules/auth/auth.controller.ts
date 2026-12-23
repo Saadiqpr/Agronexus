@@ -50,7 +50,8 @@ export async function logoutHandler(req: Request, res: Response) {
 export async function meHandler(req: Request, res: Response) {
   const user = await prisma.user.findUnique({
     where: { id: req.auth!.userId },
-    include: { profile: true, expertProfile: true },
+    select: { id: true, email: true, role: true, status: true, profile: true, expertProfile: true },
   });
   res.json({ success: true, data: user, message: "Current user retrieved" });
 }
+
