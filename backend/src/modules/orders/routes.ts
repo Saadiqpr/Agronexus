@@ -217,6 +217,16 @@ ordersRouter.get("/:id/invoice", async (req, res) => {
   doc.moveDown().fillColor("#172B21").fontSize(12).text("Buyer");
   doc.fontSize(10).text(`${order.buyerName} | ${order.buyerPhone}`);
   doc.text(`${order.deliveryAddress}, ${order.deliveryCity}, ${order.deliveryProvince}`);
+  const sellers = new Map<string, string>();
+  for (const item of order.items) {
+    const sellerName = item.product.seller?.profile?.fullName;
+    if (sellerName) sellers.set(item.product.sellerId, sellerName);
+  }
+  if (sellers.size) {
+    doc.moveDown().fontSize(12).text("Seller");
+    doc.fontSize(10).text([...sellers.values()].join(", "));
+  }
+  doc.moveDown().text(`Payment status: ${order.status === "CANCELLED" ? "Cancelled" : "Cash on Delivery - Payable"}`);
   doc.moveDown().text("Items");
   let y = doc.y;
   for (const item of order.items) {

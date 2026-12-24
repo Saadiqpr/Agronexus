@@ -1,0 +1,12 @@
+"use client";
+import { useEffect,useState } from "react";
+import { api } from "@/lib/api";
+import { LineChart,Line,XAxis,YAxis,Tooltip,ResponsiveContainer } from "recharts";
+type Price={id:string;commodity:string;city:string;pricePkrPerKg:string;pricePkrPerMaund:string;source:string;observedAt:string};
+export default function MarketPricesPage(){const [records,setRecords]=useState<Price[]>([]);const [commodity,setCommodity]=useState("");
+ useEffect(()=>{const timer=window.setTimeout(()=>{api<Price[]>("/api/v1/market-prices").then(setRecords)},0);return()=>window.clearTimeout(timer)},[]);
+ const shown=records.filter(r=>!commodity||r.commodity===commodity).sort((a,b)=>new Date(a.observedAt).getTime()-new Date(b.observedAt).getTime());
+ const chart=shown.map(r=>({date:new Date(r.observedAt).toLocaleDateString("en-PK",{month:"short",day:"numeric"}),price:Number(r.pricePkrPerKg)}));
+ const commodities=[...new Set(records.map(r=>r.commodity))];
+ return <main className="min-h-screen bg-[#F6F8F4] px-5 py-10"><section className="mx-auto max-w-7xl"><p className="text-sm font-bold uppercase tracking-widest text-[#237A4B]">Agricultural market intelligence</p><h1 className="mt-2 text-4xl font-semibold">Market prices</h1><p className="mt-3 text-sm text-stone-500">Demonstration and administrator-recorded prices. Not official or live mandi rates.</p><select value={commodity} onChange={e=>setCommodity(e.target.value)} className="mt-6 h-12 rounded-lg border bg-white px-4"><option value="">All commodities</option>{commodities.map(c=><option key={c}>{c}</option>)}</select><div className="mt-6 h-80 rounded-2xl border bg-white p-5"><ResponsiveContainer width="100%" height="100%"><LineChart data={chart}><XAxis dataKey="date"/><YAxis/><Tooltip/><Line type="monotone" dataKey="price" stroke="#237A4B" strokeWidth={3}/></LineChart></ResponsiveContainer></div><div className="mt-6 grid gap-4 md:grid-cols-3">{records.filter(r=>!commodity||r.commodity===commodity).slice(0,12).map(r=><article key={r.id} className="rounded-2xl border bg-white p-5"><p className="font-semibold">{r.commodity}</p><p className="mt-2 text-2xl font-bold">PKR {Number(r.pricePkrPerKg).toLocaleString()}<span className="text-xs text-stone-500"> / kg</span></p><p className="mt-1 text-sm text-stone-500">{r.city} · Maund PKR {Number(r.pricePkrPerMaund).toLocaleString()}</p><p className="mt-3 text-xs text-stone-400">{r.source} · {new Date(r.observedAt).toLocaleDateString("en-PK")}</p></article>)}</div></section></main>
+}

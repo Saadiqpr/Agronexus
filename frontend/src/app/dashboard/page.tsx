@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { LayoutDashboard, LogOut, Package, ShoppingBag, ShoppingCart, Sprout, Wheat } from "lucide-react";
 import { Gavel, MessageCircle } from "lucide-react";
+import { CloudSun, ChartNoAxesCombined, Users, MessagesSquare } from "lucide-react";
 import { NotificationBell } from "@/components/notification-bell";
 import { useAuth } from "@/providers/auth-provider";
 
@@ -25,6 +26,12 @@ export default function DashboardPage() {
           {user.role === "BUYER" && <><a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="/marketplace"><ShoppingBag size={18} /> Marketplace</a><a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="/auctions"><Gavel size={18} /> Live auctions</a><a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="/cart"><ShoppingCart size={18} /> Shopping cart</a><a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="/dashboard/orders"><Package size={18} /> My orders</a></>}
           <a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="/messages"><MessageCircle size={18} /> Messages</a>
           <a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="/marketplace"><ShoppingBag size={18} /> Marketplace</a>
+          <a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="/weather"><CloudSun size={18} /> Weather</a>
+          <a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="/market-prices"><ChartNoAxesCombined size={18} /> Market prices</a>
+          <a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="/experts"><Users size={18} /> Agricultural experts</a>
+          <a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="/community"><MessagesSquare size={18} /> Community</a>
+          {user.role==="EXPERT"&&<a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="/dashboard/consultations"><Users size={18} /> Consultation requests</a>}
+          {user.role==="ADMIN"&&<a className="flex items-center gap-3 px-4 py-3 text-slate-600" href="/admin"><LayoutDashboard size={18} /> Administration</a>}
         </nav>
         <button onClick={async () => { await logout(); router.replace("/login"); }} className="absolute bottom-6 flex items-center gap-3 px-4 text-sm text-slate-500"><LogOut size={18} /> Logout</button>
       </aside>

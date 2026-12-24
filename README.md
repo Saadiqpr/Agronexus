@@ -22,6 +22,16 @@ AgroNexus is a modular agricultural marketplace and farmer assistance platform f
 - PDF invoice downloads
 - 15 realistic seeded marketplace listings
 
+## Phase 4 implemented
+
+- Live Open-Meteo weather search and seven-day forecasts
+- Agricultural market price analytics
+- Verified expert directory
+- Consultation request lifecycle
+- Agricultural community posts and engagement
+- Admin metrics and moderation routes
+- Auction winner delivery-details integration
+
 ## Prerequisites
 
 - Node.js 24

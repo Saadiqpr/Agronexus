@@ -14,3 +14,5 @@
 - Remaining work includes full browser verification, marketplace integration tests and notification/admin UX. Redis, auction bidding, AI, weather and chat remain for later phases.
 - Phase 3 auction, message and notification foundations are implemented. Run full browser verification before declaring the viva workflow complete.
 - Browser verification is complete for live bidding, auction expiry, winner order generation and buyer/farmer messaging.
+- Phase 4 routes include weather, market-prices, consultations, community and admin.
+- Live weather was browser-verified against Open-Meteo. Redis remains disabled locally.

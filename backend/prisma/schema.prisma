@@ -53,8 +53,10 @@ enum OrderStatus {
 }
 
 enum ConsultationStatus {
+  PENDING
   REQUESTED
   ACCEPTED
+  REJECTED
   COMPLETED
   CANCELLED
 }
@@ -119,6 +121,10 @@ model ExpertProfile {
   userId String @unique
   specialization String
   experienceYears Int @default(0)
+  qualifications String @default("")
+  biography String @db.Text @default("")
+  city String @default("")
+  availability String @default("By appointment")
   credentialsUrl String?
   verificationStatus ExpertVerificationStatus @default(PENDING)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -404,10 +410,16 @@ model Message {
 model Consultation {
   id String @id @default(cuid())
   expertId String
+  farmerId String?
   farmerName String
   farmerContact String
   topic String
-  status ConsultationStatus @default(REQUESTED)
+  subject String @default("")
+  description String @db.Text @default("")
+  cropName String?
+  imageUrl String?
+  expertResponse String? @db.Text
+  status ConsultationStatus @default(PENDING)
   scheduledAt DateTime?
   expert User @relation("ExpertConsultations", fields: [expertId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
@@ -422,6 +434,7 @@ model Post {
   title String
   body String @db.Text
   imageUrl String?
+  category String @default("General Discussion")
   reported Boolean @default(false)
   hidden Boolean @default(false)
   author User @relation(fields: [authorId], references: [id], onDelete: Cascade)

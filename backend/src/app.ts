@@ -18,6 +18,11 @@ import { ordersRouter } from "./modules/orders/routes";
 import { auctionsRouter } from "./modules/auctions/routes";
 import { messagesRouter } from "./modules/messages/routes";
 import { notificationsRouter } from "./modules/notifications/routes";
+import { weatherRouter } from "./modules/weather/routes";
+import { marketPricesRouter } from "./modules/market-prices/routes";
+import { consultationsRouter } from "./modules/consultations/routes";
+import { communityRouter } from "./modules/community/routes";
+import { adminRouter } from "./modules/admin/routes";
 
 export function createApp() {
   const app = express();
@@ -102,6 +107,11 @@ export function createApp() {
   app.use("/api/v1/auctions", auctionsRouter);
   app.use("/api/v1/messages", messagesRouter);
   app.use("/api/v1/notifications", notificationsRouter);
+  app.use("/api/v1/weather", weatherRouter);
+  app.use("/api/v1/market-prices", marketPricesRouter);
+  app.use("/api/v1/consultations", consultationsRouter);
+  app.use("/api/v1/community", communityRouter);
+  app.use("/api/v1/admin", adminRouter);
   app.use(errorHandler);
   return app;
 }

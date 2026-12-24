@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
@@ -35,6 +35,14 @@ async function main() {
           : {}),
       },
     });
+  }
+
+  await prisma.expertProfile.updateMany({where:{userId:{in:(await prisma.user.findMany({where:{role:"EXPERT"},select:{id:true}})).map(u=>u.id)}},data:{qualifications:"MSc Agriculture; Plant Protection certification",biography:"Experienced Pakistani agricultural consultant focused on practical crop management and farmer support.",city:"Faisalabad",availability:"By appointment"}});
+
+  const communityUsers=await prisma.user.findMany({where:{role:{in:["FARMER","EXPERT"]}},take:4});
+  for(let i=0;i<3;i++){
+    const author=communityUsers[i%communityUsers.length];
+    await prisma.post.upsert({where:{id:`demo-community-post-${i+1}`},update:{},create:{id:`demo-community-post-${i+1}`,authorId:author.id,title:["Managing wheat disease after rain","Improving irrigation scheduling","Market outlook for this season"][i],body:["Share field observations and practical identification tips.","What irrigation intervals work best in current conditions?","Discuss local market trends and post-harvest planning."][i],category:["Disease and Pests","Irrigation","Market Discussion"][i],hidden:false}});
   }
 
   for (const name of ["Crops", "Seeds", "Fertilizers", "Farm Equipment", "Fresh Produce"]) {
@@ -139,6 +147,19 @@ async function main() {
         observedAt: new Date(),
       },
     });
+  }
+  const historical = [
+    ["Wheat","Faisalabad",82],["Wheat","Lahore",88],["Rice","Faisalabad",150],["Rice","Lahore",158],
+    ["Cotton","Bahawalpur",335],["Mango","Multan",210],["Mango","Lahore",225],["Maize","Sahiwal",75],["Sugarcane","Jhang",31],
+  ] as const;
+  for (let day=29;day>=0;day--){
+    for(let i=0;i<historical.length;i++){
+      const [commodity,city,base]=historical[i];
+      const observed=new Date();
+      observed.setUTCDate(observed.getUTCDate()-day);
+      const id=`demo-history-${commodity.toLowerCase()}-${city.toLowerCase().replaceAll(" ","-")}-${day}`;
+      await prisma.marketPrice.upsert({where:{id},update:{},create:{id,commodity,city,pricePkrPerKg:new Prisma.Decimal(base+(day%5)*2-i),source:"Development demonstration record",observedAt:observed}});
+    }
   }
   console.log("Seed completed. Demo account passwords are supplied through DEMO_PASSWORD.");
 }
