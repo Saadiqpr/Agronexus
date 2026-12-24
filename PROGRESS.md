@@ -23,4 +23,8 @@
 - Genuine Hugging Face pretrained Swin plant-disease classifier integrated on FastAPI port 8000.
 - Actual disease inference verified for tomato healthy, tomato early blight, potato early blight and potato healthy.
 - Browser voice text fallback verified with real farm database data.
+- Dashboard overview router registered independently of health and verified for farmer, buyer, expert and admin roles.
+- Responsive application shell provides scrollable sidebar navigation and mobile drawer.
+- Frontend lint and production build pass; 38 backend tests pass across 8 suites.
+- Final screenshots are available under docs/screenshots/final/.
 - See HANDOFF.md for start commands and pending work.

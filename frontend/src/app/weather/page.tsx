@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 
 type Forecast={location:{city:string|null};forecast:{daily:{time:string[];temperature_2m_max:number[];temperature_2m_min:number[];precipitation_probability_max:number[];uv_index_max:number[];sunrise:string[];sunset:string[]};hourly:{time:string[];temperature_2m:number[];precipitation_probability:number[]}};cacheStatus:string;source:string};
 
 export default function WeatherPage(){
  const [city,setCity]=useState("Lahore");const [forecast,setForecast]=useState<Forecast|null>(null);const [error,setError]=useState("");
- async function load(nextCity=city){
+ const load=useCallback(async(nextCity=city)=>{
   setError("");
   try{const locations=await api<{latitude:number;longitude:number;name:string}[]>(`/api/v1/weather/search?query=${encodeURIComponent(nextCity)}`);if(!locations.length)throw new Error("City not found");const location=locations[0];const data=await api<Forecast>(`/api/v1/weather/forecast?lat=${location.latitude}&lon=${location.longitude}&city=${encodeURIComponent(location.name||nextCity)}`);setForecast(data)}catch(e){setError(e instanceof Error?e.message:"Weather unavailable")}
- }
- useEffect(()=>{const timer=window.setTimeout(()=>{void load("Lahore")},0);return()=>window.clearTimeout(timer)},[]);
+ },[city]);
+ useEffect(()=>{const timer=window.setTimeout(()=>{void load("Lahore")},0);return()=>window.clearTimeout(timer)},[load]);
  return <main className="min-h-screen bg-[#F6F8F4] px-5 py-10"><section className="mx-auto max-w-7xl"><header className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm font-bold uppercase tracking-widest text-[#237A4B]">Live weather intelligence</p><h1 className="mt-2 text-4xl font-semibold">Farm weather</h1></div><div className="flex gap-2"><input value={city} onChange={e=>setCity(e.target.value)} className="h-12 rounded-lg border px-4" placeholder="Pakistani city"/><button onClick={()=>void load(city)} className="h-12 rounded-lg bg-[#123D2B] px-5 font-bold text-white">Search</button></div></header>{error&&<p className="mt-6 rounded-lg bg-red-50 p-3 text-red-700">{error}</p>} {forecast&&<><p className="mt-6 text-sm text-stone-500">{forecast.location.city} · Source: {forecast.source} · {forecast.cacheStatus}</p><div className="mt-6 grid gap-4 md:grid-cols-4">{forecast.forecast.daily.time.slice(0,7).map((day,i)=><article key={day} className="rounded-2xl border border-stone-200 bg-white p-5"><p className="text-sm font-semibold">{new Date(day).toLocaleDateString("en-PK",{weekday:"short",month:"short",day:"numeric"})}</p><p className="mt-4 text-3xl font-semibold">{Math.round(forecast.forecast.daily.temperature_2m_max[i])}°</p><p className="text-sm text-stone-500">{Math.round(forecast.forecast.daily.temperature_2m_min[i])}° minimum</p><p className="mt-3 text-sm text-[#237A4B]">{forecast.forecast.daily.precipitation_probability_max[i]}% rain</p></article>)}</div><div className="mt-6 grid gap-4 md:grid-cols-3"><article className="rounded-2xl bg-[#123D2B] p-6 text-white"><p className="text-sm text-white/60">Rain observation</p><p className="mt-2 text-xl font-semibold">{Math.max(...forecast.forecast.daily.precipitation_probability_max)>50?"Rain may be possible":"Rain probability is currently low"}</p></article><article className="rounded-2xl border bg-white p-6"><p className="text-sm text-stone-500">Peak UV</p><p className="mt-2 text-xl font-semibold">{Math.max(...forecast.forecast.daily.uv_index_max)} UV index</p></article><article className="rounded-2xl border bg-white p-6"><p className="text-sm text-stone-500">Temperature observation</p><p className="mt-2 text-xl font-semibold">{Math.max(...forecast.forecast.daily.temperature_2m_max)>38?"High-temperature conditions":"Moderate temperature range"}</p></article></div></>}</section></main>
 }

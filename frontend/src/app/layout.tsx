@@ -4,6 +4,7 @@ import "./globals.css";
 import { AuthProvider } from "@/providers/auth-provider";
 import { SocketProvider } from "@/providers/socket-provider";
 import { VoiceFab } from "@/components/voice-fab";
+import { AppShell } from "@/components/layout/app-shell";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <AuthProvider><SocketProvider>{children}<VoiceFab /></SocketProvider></AuthProvider>
+        <AuthProvider><SocketProvider><AppShell>{children}</AppShell><VoiceFab /></SocketProvider></AuthProvider>
       </body>
     </html>
   );

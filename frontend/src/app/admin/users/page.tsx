@@ -1,9 +1,9 @@
 "use client";
-import {useEffect,useState}from"react";import{api}from"@/lib/api";
+import {useCallback,useEffect,useState}from"react";import{api}from"@/lib/api";
 type User={id:string;email:string;role:string;status:string;profile?:{fullName:string}};
 export default function AdminUsers(){const[u,setU]=useState<User[]>([]);const[search,setSearch]=useState("");const[error,setError]=useState("");
- async function load(){try{setU(await api<User[]>(`/api/v1/admin/users${search?"?search="+encodeURIComponent(search):""}`))}catch(e){setError(e instanceof Error?e.message:"Unable to load users")}}
- useEffect(()=>{const t=window.setTimeout(()=>{void load()},0);return()=>window.clearTimeout(t)},[]);
+ const load=useCallback(async()=>{try{setU(await api<User[]>(`/api/v1/admin/users${search?"?search="+encodeURIComponent(search):""}`))}catch(e){setError(e instanceof Error?e.message:"Unable to load users")}},[search]);
+ useEffect(()=>{const t=window.setTimeout(()=>{void load()},0);return()=>window.clearTimeout(t)},[load]);
  async function status(user:User){if(!confirm(`${user.status==="ACTIVE"?"Suspend":"Reactivate"} ${user.email}?`))return;await api(`/api/v1/admin/users/${user.id}/status`,{method:"PATCH",body:JSON.stringify({status:user.status==="ACTIVE"?"SUSPENDED":"ACTIVE"})}).then(load).catch(e=>setError(e.message))}
  return <main className="min-h-screen bg-[#F6F8F4] px-5 py-10"><section className="mx-auto max-w-6xl"><h1 className="text-4xl font-semibold">User management</h1><div className="mt-6 flex gap-2"><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search users" className="h-12 flex-1 rounded-lg border px-4"/><button onClick={()=>void load()} className="rounded-lg bg-[#123D2B] px-5 font-bold text-white">Search</button></div>{error&&<p className="mt-4 rounded-lg bg-red-50 p-3 text-red-700">{error}</p>}<div className="mt-6 space-y-3">{u.map(user=><article key={user.id} className="flex items-center justify-between rounded-2xl border bg-white p-5"><div><p className="font-semibold">{user.profile?.fullName||user.email}</p><p className="text-sm text-stone-500">{user.email} · {user.role}</p></div><div className="flex items-center gap-4"><span className="text-xs font-bold">{user.status}</span><button onClick={()=>void status(user)} className={user.status==="ACTIVE"?"text-red-700":"text-green-700"}>{user.status==="ACTIVE"?"Suspend":"Reactivate"}</button></div></article>)}</div></section></main>
 }

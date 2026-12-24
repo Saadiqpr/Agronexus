@@ -23,7 +23,7 @@ export default function Home() {
         <div className="absolute inset-0 bg-[linear-gradient(90deg,#123D2B_0%,rgba(18,61,43,.84)_48%,rgba(18,61,43,.12)_100%)]" />
         <div className="relative mx-auto w-full max-w-7xl px-5 py-20 text-white">
           <p className="mb-5 text-sm font-bold uppercase tracking-[0.24em] text-[#B7E66E]">Pakistan's agricultural network</p>
-          <h1 className="max-w-3xl text-5xl font-semibold leading-[1.05] md:text-7xl">Connecting Farmers. Growing Opportunities.</h1>
+          <h1 className="max-w-3xl text-5xl font-semibold leading-[1.05] md:text-7xl">Smarter Farming. Stronger Connections.</h1>
           <p className="mt-7 max-w-xl text-lg leading-8 text-white/80">Manage your farm, discover agricultural products and connect with buyers and experts in one dependable platform.</p>
           <div className="mt-9 flex flex-wrap gap-3"><a href="/marketplace" className="flex items-center gap-2 rounded-lg bg-[#B7E66E] px-6 py-4 font-bold text-[#123D2B]">Explore Marketplace <ArrowRight size={18}/></a><a href="/register" className="rounded-lg border border-white/40 px-6 py-4 font-bold">Join AgroNexus</a></div>
         </div>

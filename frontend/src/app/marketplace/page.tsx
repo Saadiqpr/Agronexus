@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MapPin, Search, ShoppingCart } from "lucide-react";
 import { api } from "@/lib/api";
@@ -16,15 +16,15 @@ export default function Marketplace(){
  const [categoryId,setCategoryId]=useState("");
  const [city,setCity]=useState("");
  const [error,setError]=useState("");
- async function load(){
+ const load=useCallback(async()=>{
   try{
    const params=new URLSearchParams();
    if(search) params.set("search",search); if(categoryId)params.set("categoryId",categoryId);if(city)params.set("city",city);
    const result=await api<{items:Product[]}>("/api/v1/products"+(params.size?"?"+params:""));
    setItems(result.items);
   }catch(e){setError(e instanceof Error?e.message:"Unable to load marketplace")}
- }
- useEffect(()=>{const timer=window.setTimeout(()=>{void load();api<Category[]>("/api/v1/products/categories").then(setCategories).catch(()=>setCategories([]));},0);return()=>window.clearTimeout(timer)},[]);
+ },[search,categoryId,city]);
+ useEffect(()=>{const timer=window.setTimeout(()=>{void load();api<Category[]>("/api/v1/products/categories").then(setCategories).catch(()=>setCategories([]));},0);return()=>window.clearTimeout(timer)},[load]);
  async function addToCart(productId:string){
   try{await api("/api/v1/cart/items",{method:"POST",body:JSON.stringify({productId,quantity:1})});router.push("/cart")}catch(e){setError(e instanceof Error?e.message:"Sign in as a buyer to add items")}
  }

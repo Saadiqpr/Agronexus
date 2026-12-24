@@ -58,7 +58,10 @@ assistantRouter.post("/intent", async (req,res)=>{
   return reply(`${count} auctions are live.`, "/auctions");
  }
  if(/order|orders|pending/.test(text)){
-  const where=req.auth!.role==="BUYER"?{buyerId:req.auth!.userId}:req.auth!.role==="FARMER"?{items:{some:{product:{sellerId:req.auth!.userId}}}}:{};
+  if(req.auth!.role==="EXPERT")return reply("Opening your consultations.","/dashboard/consultations");
+  if(req.auth!.role==="ADMIN")return reply("Opening platform order administration.","/admin/orders");
+  const where=req.auth!.role==="BUYER"?{buyerId:req.auth!.userId}:req.auth!.role==="FARMER"?{items:{some:{product:{sellerId:req.auth!.userId}}}}:null;
+  if(!where)return reply("This account does not have personal order access.");
   const count=await prisma.order.count({where:{...where,...(/pending/.test(text)?{status:"PENDING" as const}:{})}});
   return reply(`You have ${count} ${/pending/.test(text)?"pending ":""}orders.`,`/dashboard/orders`);
  }

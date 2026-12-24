@@ -1,0 +1,1 @@
+export default function AdminAuctionsPage(){return <main className="min-h-screen bg-[#F6F8F4] px-5 py-10"><section className="mx-auto max-w-6xl"><h1 className="text-4xl font-semibold">Auction monitoring</h1><p className="mt-4 text-stone-500">Review live and completed auctions from the auction registry.</p></section></main>}
