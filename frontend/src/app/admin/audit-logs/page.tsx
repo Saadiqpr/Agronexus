@@ -1,1 +1,2 @@
-export default function AdminAuditLogsPage(){return <main className="min-h-screen bg-[#F6F8F4] px-5 py-10"><section className="mx-auto max-w-6xl"><h1 className="text-4xl font-semibold">Audit logs</h1><p className="mt-4 text-stone-500">Administrative actions are stored in the AuditLog database records.</p></section></main>}
+import { AdminTable } from "@/components/admin/admin-table";
+export default function AdminAuditLogsPage(){return <AdminTable title="Audit logs" endpoint="/api/v1/admin/audit-logs" columns={["action","entityType","entityId","createdAt"]}/>}

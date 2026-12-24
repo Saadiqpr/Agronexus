@@ -63,3 +63,43 @@ adminRouter.patch("/posts/:id/moderate", async (req,res)=>{
  await audit(req.auth!.userId,"POST_MODERATION","Post",req.params.id,{hidden:input.hidden});
  res.json({success:true,data:{},message:"Post moderation updated"});
 });
+
+adminRouter.get("/products", async (req,res)=>{
+ const search=typeof req.query.search==="string"?req.query.search:"";
+ const products=await prisma.product.findMany({where:search?{OR:[{name:{contains:search}},{description:{contains:search}}]}:{},include:{category:true,seller:{select:{id:true,email:true,profile:{select:{fullName:true}}}}},take:100,orderBy:{createdAt:"desc"}});
+ res.json({success:true,data:products.map(p=>({...p,pricePkr:p.pricePkr.toString(),stock:p.stock.toString()})),message:"Products retrieved"});
+});
+
+adminRouter.patch("/products/:id", async (req,res)=>{
+ const input=z.object({active:z.boolean()}).parse(req.body);
+ const product=await prisma.product.update({where:{id:req.params.id},data:{active:input.active}});
+ await audit(req.auth!.userId,"PRODUCT_MODERATION","Product",product.id,{active:input.active});
+ res.json({success:true,data:{id:product.id,active:product.active},message:"Product updated"});
+});
+
+adminRouter.get("/orders", async (req,res)=>{
+ const status=typeof req.query.status==="string"?req.query.status:undefined;
+ const orders=await prisma.order.findMany({where:status?{status:status as never}:{},include:{buyer:{select:{id:true,email:true,profile:{select:{fullName:true}}}},items:{include:{product:{select:{id:true,name:true,weightUnit:true,sellerId:true}}}},invoice:true},take:100,orderBy:{createdAt:"desc"}});
+ res.json({success:true,data:orders.map(o=>({...o,subtotalPkr:o.subtotalPkr.toString()})),message:"Orders retrieved"});
+});
+
+adminRouter.get("/auctions", async (req,res)=>{
+ const status=typeof req.query.status==="string"?req.query.status:undefined;
+ const auctions=await prisma.auction.findMany({where:status?{status:status as never}:{},include:{product:{select:{id:true,name:true,images:true}},farmer:{select:{id:true,profile:{select:{fullName:true}}}},bids:{take:20,orderBy:{amountPkr:"desc"},include:{bidder:{select:{id:true,profile:{select:{fullName:true}}}}}}},take:100,orderBy:{createdAt:"desc"}});
+ res.json({success:true,data:auctions.map(a=>({...a,currentBidPkr:a.currentBidPkr.toString(),startingBidPkr:a.startingBidPkr.toString(),quantity:a.quantity.toString()})),message:"Auctions retrieved"});
+});
+
+adminRouter.get("/community", async (_req,res)=>{
+ const posts=await prisma.post.findMany({include:{author:{select:{id:true,email:true,profile:{select:{fullName:true}}}},comments:true,likes:true},take:100,orderBy:{createdAt:"desc"}});
+ res.json({success:true,data:posts,message:"Community posts retrieved"});
+});
+
+adminRouter.get("/market-prices", async (_req,res)=>{
+ const prices=await prisma.marketPrice.findMany({take:100,orderBy:{observedAt:"desc"}});
+ res.json({success:true,data:prices.map(p=>({...p,pricePkrPerKg:p.pricePkrPerKg.toString()})),message:"Market prices retrieved"});
+});
+
+adminRouter.get("/audit-logs", async (_req,res)=>{
+ const logs=await prisma.auditLog.findMany({include:{actor:{select:{id:true,email:true,profile:{select:{fullName:true}}}}},take:100,orderBy:{createdAt:"desc"}});
+ res.json({success:true,data:logs,message:"Audit logs retrieved"});
+});

@@ -19,3 +19,7 @@
 - Live weather was browser-verified against Open-Meteo. Redis remains disabled locally.
 - Phase 5 AI service uses `gianlab/swin-tiny-patch4-window7-224-finetuned-plantdisease` and is running on port 8000.
 - Disease detection and voice assistant pages are implemented. Microphone input is browser-dependent and was not claimed as tested unless browser automation used real audio.
+- Final stabilization: dashboard overview is registered in `backend/src/modules/dashboard/routes.ts`; farmer, buyer, expert and admin endpoints are verified.
+- Admin product, order, auction, community, market-price and audit-log pages use database-backed data tables.
+- Final test suite: 39 backend tests across 8 suites.
+- Verified startup uses `npm run dev:all` for frontend, backend and AI services.

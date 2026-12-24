@@ -23,7 +23,9 @@ export async function placeAuctionBid(auctionId: string, user: AuctionBidUser, a
 
     const bidAmount = new Prisma.Decimal(amount);
     const minimum = auction.currentBidPkr.plus(auction.minimumIncrementPkr);
-    if (bidAmount.lt(minimum)) throw new AppError(400, "BID_TOO_LOW", `Minimum bid is PKR ${minimum.toString()}`);
+    if (bidAmount.lt(minimum)) {
+      throw new AppError(400, "BID_TOO_LOW", `Minimum bid is PKR ${minimum.toString()}`, { minimumPkr: minimum.toString(), currentBidPkr: auction.currentBidPkr.toString() });
+    }
 
     const updated = await tx.auction.updateMany({
       where: {
@@ -31,11 +33,18 @@ export async function placeAuctionBid(auctionId: string, user: AuctionBidUser, a
         status: "LIVE",
         startsAt: { lte: new Date() },
         endsAt: { gt: new Date() },
-        currentBidPkr: { lt: bidAmount },
+        currentBidPkr: auction.currentBidPkr,
       },
       data: { currentBidPkr: bidAmount },
     });
-    if (updated.count !== 1) throw new AppError(409, "BID_SUPERSEDED", "The highest bid changed; retry with the next increment");
+    if (updated.count !== 1) {
+      const latest = await tx.auction.findUnique({ where: { id: auctionId } });
+      const latestMinimum = latest ? latest.currentBidPkr.plus(latest.minimumIncrementPkr) : minimum;
+      throw new AppError(409, "BID_SUPERSEDED", `The highest bid changed. Minimum bid is PKR ${latestMinimum.toString()}`, {
+        minimumPkr: latestMinimum.toString(),
+        currentBidPkr: latest?.currentBidPkr.toString() || auction.currentBidPkr.toString(),
+      });
+    }
 
     const previousBid = await tx.bid.findFirst({
       where: { auctionId },

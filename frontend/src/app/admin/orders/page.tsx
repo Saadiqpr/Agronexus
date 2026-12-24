@@ -1,1 +1,2 @@
-export default function AdminOrdersPage(){return <main className="min-h-screen bg-[#F6F8F4] px-5 py-10"><section className="mx-auto max-w-6xl"><h1 className="text-4xl font-semibold">Order monitoring</h1><p className="mt-4 text-stone-500">Marketplace and auction orders are available through the order management APIs.</p></section></main>}
+import { AdminTable } from "@/components/admin/admin-table";
+export default function AdminOrdersPage(){return <AdminTable title="Order monitoring" endpoint="/api/v1/admin/orders" columns={["id","status","subtotalPkr","createdAt"]}/>}

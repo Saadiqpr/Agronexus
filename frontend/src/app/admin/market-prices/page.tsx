@@ -1,1 +1,2 @@
-export default function AdminMarketPricesPage(){return <main className="min-h-screen bg-[#F6F8F4] px-5 py-10"><section className="mx-auto max-w-6xl"><h1 className="text-4xl font-semibold">Market price management</h1><p className="mt-4 text-stone-500">Commodity prices can be added through the protected market-price API.</p></section></main>}
+import { AdminTable } from "@/components/admin/admin-table";
+export default function AdminMarketPricesPage(){return <AdminTable title="Market price management" endpoint="/api/v1/admin/market-prices" columns={["commodity","city","pricePkrPerKg","source","observedAt"]}/>}

@@ -38,20 +38,18 @@ AgroNexus is a modular agricultural marketplace and farmer assistance platform f
 
 - Node.js 24
 - npm 11
-- Docker Desktop
-- MySQL 8 and Redis 7 are provided through Docker Compose
+- Python 3.12 for the AI service
+- XAMPP MySQL/MariaDB on port 3306
+- Redis is optional and disabled for local development
 
 ## Setup
 
 ```powershell
-Copy-Item .env.example .env
 npm install
 npm install --prefix frontend
 npm install --prefix backend
-docker compose up -d
-npm run db:migrate
-npm run db:seed
-npm run dev
+py -3.12 -m pip install -r ai-service/requirements.txt
+npm run dev:all
 ```
 
 Set `DEMO_PASSWORD` in `.env` or the shell before seeding. Demo accounts:
@@ -67,6 +65,8 @@ The password is intentionally not committed. Use the local `DEMO_PASSWORD` value
 ## Commands
 
 - `npm run dev` - frontend and backend
+- `npm run dev:all` - frontend, backend and AI service
+- `npm run dev:ai` - FastAPI disease service on port 8000
 - `npm run dev:frontend` - Next.js on port 3000
 - `npm run dev:backend` - Express on port 5000
 - `npm run build`

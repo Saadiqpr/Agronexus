@@ -99,3 +99,15 @@ test("valid buyer bid and minimum increment", async () => {
   await buyer.post(`/api/v1/auctions/${auction!.id}/bid`).send({ amountPkr: 110 }).expect(201);
   await otherBuyer.post(`/api/v1/auctions/${auction!.id}/bid`).send({ amountPkr: 120 }).expect(201);
 });
+
+test("concurrent competing bids cannot bypass the increment", async () => {
+  const auction = await prisma.auction.findUnique({ where: { id: ids.auctions[0] } });
+  if (!auction) throw new Error("Auction missing");
+  const competing = await Promise.allSettled([
+    buyer.post(`/api/v1/auctions/${auction.id}/bid`).send({ amountPkr: 130 }),
+    otherBuyer.post(`/api/v1/auctions/${auction.id}/bid`).send({ amountPkr: 130 }),
+  ]);
+  const successes = competing.filter((result) => result.status === "fulfilled" && result.value.status === 201).length;
+  expect(successes).toBeLessThanOrEqual(1);
+  await buyer.post(`/api/v1/auctions/${auction.id}/bid`).send({ amountPkr: 125 }).expect(400);
+});

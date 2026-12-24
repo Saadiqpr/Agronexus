@@ -1,1 +1,2 @@
-export default function AdminProductsPage(){return <main className="min-h-screen bg-[#F6F8F4] px-5 py-10"><section className="mx-auto max-w-6xl"><h1 className="text-4xl font-semibold">Product moderation</h1><p className="mt-4 text-stone-500">Use the marketplace APIs to review and deactivate inappropriate listings.</p></section></main>}
+import { AdminTable } from "@/components/admin/admin-table";
+export default function AdminProductsPage(){return <AdminTable title="Product moderation" endpoint="/api/v1/admin/products" columns={["name","pricePkr","stock","active"]} mutateActive/>}

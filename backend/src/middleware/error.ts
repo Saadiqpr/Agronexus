@@ -14,7 +14,7 @@ export function errorHandler(error: unknown, _req: Request, res: Response, next:
   if (error instanceof AppError) {
     return res.status(error.statusCode).json({
       success: false,
-      error: { code: error.code, message: error.message },
+      error: { code: error.code, message: error.message, ...(error.details ? { details: error.details } : {}) },
     });
   }
   logger.error("Unhandled error", { error: error instanceof Error ? error.message : "unknown" });
