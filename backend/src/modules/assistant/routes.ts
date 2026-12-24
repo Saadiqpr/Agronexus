@@ -13,8 +13,10 @@ assistantRouter.post("/intent", async (req,res)=>{
  const text=normalize(input.text);
  const reply=(message:string,route?:string)=>res.json({success:true,data:{intent:"answer",message,route},message:"Assistant response"});
 
+ if(/(market prices|mandi prices|recorded price|crop prices|agricultural prices)/.test(text)) return reply("Opening agricultural market prices.","/market-prices");
+ if(/(disease detection|check.*(leaf|plant|disease)|disease report|crop disease)/.test(text)) return reply("Opening AI crop disease detection.","/disease-detection");
  if(/(dashboard|home)/.test(text)) return reply("Opening your dashboard.","/dashboard");
- if(/(marketplace|market|buy crops|available products)/.test(text)) return reply("Opening the agricultural marketplace.","/marketplace");
+ if(/(marketplace|buy crops|find.*(tomato|mango|rice|wheat)|available products)/.test(text)) return reply("Opening the agricultural marketplace.","/marketplace");
  if(/(farm|farms)/.test(text)){
   if(req.auth!.role==="FARMER"){
    const farms=await prisma.farm.findMany({where:{ownerId:req.auth!.userId},include:{crops:true}});
@@ -37,7 +39,19 @@ assistantRouter.post("/intent", async (req,res)=>{
  }
  if(/(weather|temperature|rain|forecast)/.test(text)){
   const city=["lahore","multan","faisalabad","islamabad","rawalpindi","bahawalpur","sahiwal","gujranwala","peshawar","karachi","quetta","hyderabad"].find(name=>text.includes(name));
-  return reply(city?`Opening the weather forecast for ${city}.`:"Opening agricultural weather.",`/weather${city?`?city=${encodeURIComponent(city)}`:""}`);
+  if(city){
+   try{
+    const locations=await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&countryCode=PK`)).json() as {results?:{latitude:number;longitude:number;name:string}[]};
+    const location=locations.results?.[0];
+    if(location){
+     const forecast=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,precipitation&daily=precipitation_probability_max&timezone=Asia%2FKarachi&forecast_days=1`)).json() as {current:{temperature_2m:number};daily:{precipitation_probability_max:number[]}};
+     return reply(`The current temperature in ${location.name} is ${forecast.current.temperature_2m} degrees Celsius. Rain probability is ${forecast.daily.precipitation_probability_max[0]} percent.`,`/weather?city=${encodeURIComponent(location.name)}`);
+    }
+   }catch{
+    // Continue with navigation when the optional weather provider is unavailable.
+   }
+  }
+  return reply("Opening agricultural weather.","/weather");
  }
  if(/auction|bidding/.test(text)){
   const count=await prisma.auction.count({where:{status:"LIVE"}});

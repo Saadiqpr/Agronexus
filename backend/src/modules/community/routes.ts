@@ -45,3 +45,32 @@ communityRouter.delete("/posts/:id/like", async (req,res)=>{
  await prisma.like.deleteMany({where:{postId:req.params.id,userId:req.auth!.userId}});
  res.json({success:true,data:{},message:"Post unliked"});
 });
+
+communityRouter.patch("/posts/:id", upload.single("image"), async (req,res)=>{
+ const input=z.object({title:z.string().trim().min(3).max(160).optional(),body:z.string().trim().min(3).max(5000).optional(),category:z.enum(["General Discussion","Crop Advice","Disease and Pests","Irrigation","Market Discussion","Farming Techniques"]).optional()}).parse(req.body);
+ const post=await prisma.post.findUnique({where:{id:String(req.params.id)}});
+ if(!post||post.authorId!==req.auth!.userId)throw new AppError(404,"POST_NOT_FOUND","Post not found");
+ const updated=await prisma.post.update({where:{id:post.id},data:input});
+ res.json({success:true,data:updated,message:"Post updated"});
+});
+
+communityRouter.delete("/posts/:id", async (req,res)=>{
+ const post=await prisma.post.findUnique({where:{id:String(req.params.id)}});
+ if(!post||post.authorId!==req.auth!.userId)throw new AppError(404,"POST_NOT_FOUND","Post not found");
+ await prisma.post.delete({where:{id:post.id}});
+ res.json({success:true,data:{},message:"Post deleted"});
+});
+
+communityRouter.delete("/comments/:id", async (req,res)=>{
+ const comment=await prisma.comment.findUnique({where:{id:String(req.params.id)}});
+ if(!comment||comment.authorId!==req.auth!.userId)throw new AppError(404,"COMMENT_NOT_FOUND","Comment not found");
+ await prisma.comment.delete({where:{id:comment.id}});
+ res.json({success:true,data:{},message:"Comment deleted"});
+});
+
+communityRouter.post("/posts/:id/report", async (req,res)=>{
+ const input=z.object({reason:z.string().trim().min(3).max(500)}).parse(req.body);
+ await prisma.post.update({where:{id:String(req.params.id)},data:{reported:true}});
+ await prisma.auditLog.create({data:{actorId:req.auth!.userId,action:"POST_REPORTED",entityType:"Post",entityId:String(req.params.id),metadata:{reason:input.reason}}});
+ res.json({success:true,data:{},message:"Post reported"});
+});

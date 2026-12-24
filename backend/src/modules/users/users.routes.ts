@@ -26,3 +26,17 @@ usersRouter.patch("/profile", async (req, res) => {
   });
   res.json({ success: true, data: profile, message: "Profile updated" });
 });
+
+usersRouter.get("/expert-profile", async (req, res) => {
+  if (req.auth!.role !== "EXPERT") return res.status(403).json({ success:false,error:{code:"FORBIDDEN",message:"Expert role required"} });
+  const expertProfile=await prisma.expertProfile.findUnique({where:{userId:req.auth!.userId}});
+  res.json({success:true,data:expertProfile,message:"Expert profile retrieved"});
+});
+
+usersRouter.patch("/expert-profile", async (req, res) => {
+  if (req.auth!.role !== "EXPERT") return res.status(403).json({ success:false,error:{code:"FORBIDDEN",message:"Expert role required"} });
+  const schema=z.object({specialization:z.string().trim().min(2).max(120).optional(),experienceYears:z.coerce.number().int().min(0).max(60).optional(),qualifications:z.string().trim().max(500).optional(),biography:z.string().trim().max(3000).optional(),city:z.string().trim().max(80).optional(),availability:z.string().trim().max(160).optional()});
+  const input=schema.parse(req.body);
+  const expertProfile=await prisma.expertProfile.update({where:{userId:req.auth!.userId},data:input});
+  res.json({success:true,data:expertProfile,message:"Expert profile updated"});
+});

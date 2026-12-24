@@ -33,7 +33,10 @@ adminRouter.patch("/users/:id/status", async (req,res)=>{
  if(req.params.id===req.auth!.userId)throw new AppError(400,"INVALID_ACTION","You cannot change the current administrator status");
  const target=await prisma.user.findUnique({where:{id:req.params.id}});
  if(!target)throw new AppError(404,"USER_NOT_FOUND","User not found");
- if(target.role==="ADMIN"&&input.status==="SUSPENDED")throw new AppError(400,"INVALID_ACTION","Preserve at least one active administrator");
+ if(target.role==="ADMIN"&&input.status==="SUSPENDED"){
+  const activeAdmins=await prisma.user.count({where:{role:"ADMIN",status:"ACTIVE",id:{not:target.id}}});
+  if(activeAdmins===0)throw new AppError(400,"INVALID_ACTION","Preserve at least one active administrator");
+ }
  const updated=await prisma.user.update({where:{id:target.id},data:{status:input.status}});
  await audit(req.auth!.userId,"ACCOUNT_STATUS_CHANGED","User",target.id,{status:input.status});
  res.json({success:true,data:{id:updated.id,status:updated.status},message:"Account status updated"});

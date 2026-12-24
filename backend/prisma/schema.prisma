@@ -411,6 +411,8 @@ model Consultation {
   id String @id @default(cuid())
   expertId String
   farmerId String?
+  diseaseReportId String?
+  rejectionReason String?
   farmerName String
   farmerContact String
   topic String

@@ -18,6 +18,8 @@
 - Live Open-Meteo weather integration verified in a browser.
 - Market price analytics, expert directory, consultations, community and admin API foundations implemented.
 - 25 backend tests passed across 5 suites.
+- 33 backend tests passed across 7 suites after Phase 6 lifecycle and finance additions.
+- Expert consultation, community comments, finance/tasks, profile, role dashboard and admin user surfaces implemented.
 - Genuine Hugging Face pretrained Swin plant-disease classifier integrated on FastAPI port 8000.
 - Actual disease inference verified for tomato healthy, tomato early blight, potato early blight and potato healthy.
 - Browser voice text fallback verified with real farm database data.
