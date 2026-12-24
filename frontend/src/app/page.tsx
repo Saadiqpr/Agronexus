@@ -14,7 +14,7 @@ export default function Home() {
       <nav className="fixed z-30 w-full border-b border-white/10 bg-[#123D2B]/95 text-white backdrop-blur">
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5">
           <a href="/" className="flex items-center gap-2 text-xl font-bold"><span className="grid h-10 w-10 place-items-center rounded-full bg-[#B7E66E] text-[#123D2B]"><Sprout size={22}/></span>AgroNexus</a>
-          <div className="hidden items-center gap-8 text-sm md:flex"><a href="/">Home</a><a href="/marketplace">Marketplace</a><a href="/weather">Weather</a><a href="/experts">Experts</a><a href="/community">Community</a><a href="/#features">Features</a><a href="/#about">About</a></div>
+          <div className="hidden items-center gap-8 text-sm md:flex"><a href="/">Home</a><a href="/marketplace">Marketplace</a><a href="/weather">Weather</a><a href="/disease-detection">Disease Detection</a><a href="/experts">Experts</a><a href="/community">Community</a><a href="/#features">Features</a><a href="/#about">About</a></div>
           <div className="flex items-center gap-3"><a href="/login" className="hidden text-sm sm:block">Login</a><a href="/register" className="rounded-lg bg-[#B7E66E] px-4 py-3 text-sm font-bold text-[#123D2B]">Get Started</a></div>
         </div>
       </nav>

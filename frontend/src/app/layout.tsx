@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/providers/auth-provider";
 import { SocketProvider } from "@/providers/socket-provider";
+import { VoiceFab } from "@/components/voice-fab";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <AuthProvider><SocketProvider>{children}</SocketProvider></AuthProvider>
+        <AuthProvider><SocketProvider>{children}<VoiceFab /></SocketProvider></AuthProvider>
       </body>
     </html>
   );

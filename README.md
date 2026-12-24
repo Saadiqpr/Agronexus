@@ -30,6 +30,7 @@ AgroNexus is a modular agricultural marketplace and farmer assistance platform f
 - Consultation request lifecycle
 - Agricultural community posts and engagement
 - Admin metrics and moderation routes
+- Phase 5 pretrained crop disease inference and voice assistant
 - Auction winner delivery-details integration
 
 ## Prerequisites

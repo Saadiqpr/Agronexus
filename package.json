@@ -5,6 +5,8 @@
     "dev": "concurrently -n frontend,backend -c green,blue \"npm run dev --prefix frontend\" \"npm run dev --prefix backend\"",
     "dev:frontend": "npm run dev --prefix frontend",
     "dev:backend": "npm run dev --prefix backend",
+    "dev:ai": "cd ai-service && py -3.12 -m uvicorn app.main:app --host 127.0.0.1 --port 8000",
+    "dev:all": "concurrently -n frontend,backend,ai -c green,blue,yellow \"npm run dev --prefix frontend\" \"npm run dev --prefix backend\" \"npm run dev:ai\"",
     "build": "npm run build --prefix backend && npm run build --prefix frontend",
     "lint": "npm run lint --prefix backend && npm run lint --prefix frontend",
     "test": "npm run test --prefix backend",

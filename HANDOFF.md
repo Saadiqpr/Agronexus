@@ -16,3 +16,5 @@
 - Browser verification is complete for live bidding, auction expiry, winner order generation and buyer/farmer messaging.
 - Phase 4 routes include weather, market-prices, consultations, community and admin.
 - Live weather was browser-verified against Open-Meteo. Redis remains disabled locally.
+- Phase 5 AI service uses `gianlab/swin-tiny-patch4-window7-224-finetuned-plantdisease` and is running on port 8000.
+- Disease detection and voice assistant pages are implemented. Microphone input is browser-dependent and was not claimed as tested unless browser automation used real audio.

@@ -8,3 +8,7 @@ coverage/
 .DS_Store
 **/generated/
 !**/prisma/migrations/**
+__pycache__/
+*.pyc
+ai-service/models/*.*
+backend/uploads/

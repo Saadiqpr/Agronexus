@@ -23,6 +23,8 @@ import { marketPricesRouter } from "./modules/market-prices/routes";
 import { consultationsRouter } from "./modules/consultations/routes";
 import { communityRouter } from "./modules/community/routes";
 import { adminRouter } from "./modules/admin/routes";
+import { diseaseRouter } from "./modules/disease/routes";
+import { assistantRouter } from "./modules/assistant/routes";
 
 export function createApp() {
   const app = express();
@@ -112,6 +114,8 @@ export function createApp() {
   app.use("/api/v1/consultations", consultationsRouter);
   app.use("/api/v1/community", communityRouter);
   app.use("/api/v1/admin", adminRouter);
+  app.use("/api/v1/disease", diseaseRouter);
+  app.use("/api/v1/assistant", assistantRouter);
   app.use(errorHandler);
   return app;
 }

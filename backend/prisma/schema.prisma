@@ -487,6 +487,11 @@ model DiseaseReport {
   userId String
   imageUrl String
   prediction String?
+  cropName String?
+  diseaseName String?
+  alternatives Json?
+  modelName String?
+  inferenceDurationMs Float?
   confidence Float?
   status String @default("PENDING")
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
