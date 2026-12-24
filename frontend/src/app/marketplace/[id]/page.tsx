@@ -16,6 +16,7 @@ type Product = {
   province: string;
   images: { url: string }[];
   category: { name: string };
+  seller: { id: string };
 };
 
 export default function ProductDetail() {
@@ -47,6 +48,18 @@ export default function ProductDetail() {
     }
   }
 
+  async function messageSeller() {
+    try {
+      await api("/api/v1/messages/conversations", {
+        method: "POST",
+        body: JSON.stringify({ userId: product!.seller.id }),
+      });
+      router.push("/messages");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to start conversation");
+    }
+  }
+
   if (!product) {
     return <main className="grid min-h-screen place-items-center bg-[#F6F8F4]">{error || "Loading product..."}</main>;
   }
@@ -73,6 +86,7 @@ export default function ProductDetail() {
           <div className="mt-8 flex gap-3">
             <input type="number" min="0.001" step="0.001" value={quantity} onChange={(event) => setQuantity(event.target.value)} className="h-12 w-28 rounded-lg border border-stone-300 px-3" />
             <button onClick={() => void addToCart()} className="flex h-12 items-center gap-2 rounded-lg bg-[#123D2B] px-5 font-bold text-white"><ShoppingCart size={18} />Add to cart</button>
+            <button onClick={() => void messageSeller()} className="h-12 rounded-lg border border-[#237A4B] px-4 font-bold text-[#237A4B]">Message seller</button>
           </div>
           {error && <p className="mt-4 text-sm text-red-700">{error}</p>}
         </div>

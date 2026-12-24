@@ -225,7 +225,7 @@ model Product {
   cartItems CartItem[]
   orderItems OrderItem[]
   reviews Review[]
-  auction Auction?
+  auctions Auction[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -246,7 +246,7 @@ model Auction {
   id String @id @default(cuid())
   title String @default("Agricultural Auction")
   farmerId String
-  productId String @unique
+  productId String
   description String @db.Text @default("")
   startingBidPkr Decimal @db.Decimal(14, 2)
   currentBidPkr Decimal @db.Decimal(14, 2)
@@ -266,6 +266,7 @@ model Auction {
   updatedAt DateTime @updatedAt
 
   @@index([status, endsAt])
+  @@index([productId])
 }
 
 model Bid {

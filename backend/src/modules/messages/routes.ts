@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "../../config/prisma";
 import { requireAuth } from "../../middleware/auth";
 import { AppError } from "../../errors/AppError";
+import { sendConversationMessage } from "./service";
 
 export const messagesRouter = Router();
 messagesRouter.use(requireAuth);
@@ -33,10 +34,10 @@ messagesRouter.get("/conversations/:id/messages", async (req, res) => {
 });
 
 messagesRouter.post("/conversations/:id/messages", async (req, res) => {
-  const member = await prisma.conversationParticipant.findUnique({ where: { conversationId_userId: { conversationId: req.params.id, userId: req.auth!.userId } } });
-  if (!member) throw new AppError(403, "FORBIDDEN", "You are not a member of this conversation");
   const input = z.object({ body: z.string().trim().min(1).max(5000) }).parse(req.body);
-  const message = await prisma.message.create({ data: { conversationId: req.params.id, senderId: req.auth!.userId, body: input.body }, include: { sender: { select: { id: true, role: true, profile: { select: { fullName: true } } } } } });
-  await prisma.conversation.update({ where: { id: req.params.id }, data: { updatedAt: new Date() } });
+  const message = await sendConversationMessage(req.params.id, req.auth!.userId, input.body);
+  req.app.get("io")?.to(`conversation:${req.params.id}`).emit("message:received", message);
+  const recipients = await prisma.conversationParticipant.findMany({ where: { conversationId: req.params.id, userId: { not: req.auth!.userId } }, select: { userId: true } });
+  for (const recipient of recipients) req.app.get("io")?.to(`user:${recipient.userId}`).emit("notification", { type: "NEW_MESSAGE" });
   res.status(201).json({ success: true, data: message, message: "Message sent" });
 });

@@ -149,6 +149,24 @@ ordersRouter.get("/:id", async (req, res) => {
   res.json({ success: true, data: await serializeOrder(order), message: "Order retrieved" });
 });
 
+ordersRouter.patch("/:id/checkout", async (req, res) => {
+  if (req.auth!.role !== "BUYER") throw new AppError(403, "FORBIDDEN", "Only buyers can complete auction checkout");
+  const input = checkoutSchema.parse(req.body);
+  const order = await findOwnedOrder(req.params.id, req.auth!.userId, req.auth!.role);
+  if (!order.auctionId) throw new AppError(400, "NOT_AUCTION_ORDER", "This endpoint is for auction orders");
+  const updated = await prisma.order.update({
+    where: { id: order.id },
+    data: {
+      buyerName: input.buyerName,
+      buyerPhone: input.buyerPhone,
+      deliveryAddress: input.deliveryAddress,
+      deliveryCity: input.deliveryCity,
+      deliveryProvince: input.deliveryProvince,
+    },
+  });
+  res.json({ success: true, data: await serializeOrder(updated), message: "Auction delivery details saved" });
+});
+
 ordersRouter.patch("/:id/status", async (req, res) => {
   const input = z.object({ status: z.enum(["CONFIRMED", "SHIPPED", "DELIVERED", "CANCELLED"]) }).parse(req.body);
   const order = await findOwnedOrder(req.params.id, req.auth!.userId, req.auth!.role);

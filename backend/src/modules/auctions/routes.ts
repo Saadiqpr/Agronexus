@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { AuctionStatus } from "@prisma/client";
+import { placeAuctionBid, finalizeExpiredAuctions } from "./service";
 import { prisma } from "../../config/prisma";
 import { requireAuth, requireRole } from "../../middleware/auth";
 import { AppError } from "../../errors/AppError";
@@ -92,18 +93,16 @@ auctionsRouter.get("/:id", async (req, res) => {
 
 auctionsRouter.post("/:id/bid", requireRole("BUYER"), async (req, res) => {
   const input = z.object({ amountPkr: z.coerce.number().positive().finite() }).parse(req.body);
-  const result = await prisma.$transaction(async (tx) => {
-    const auction = await tx.auction.findUnique({ where: { id: String(req.params.id) }, include: { bids: { orderBy: { amountPkr: "desc" }, take: 1 } } });
-    if (!auction) throw new AppError(404, "AUCTION_NOT_FOUND", "Auction not found");
-    if (auction.status !== "LIVE" || auction.endsAt <= new Date()) throw new AppError(409, "AUCTION_NOT_LIVE", "Auction is not accepting bids");
-    if (auction.farmerId === req.auth!.userId) throw new AppError(403, "FORBIDDEN", "Farmers cannot bid on their own auctions");
-    const minimum = auction.currentBidPkr.plus(auction.minimumIncrementPkr);
-    if (new Prisma.Decimal(input.amountPkr).lt(minimum)) throw new AppError(400, "BID_TOO_LOW", `Minimum bid is PKR ${minimum.toString()}`);
-    await tx.bid.create({ data: { auctionId: auction.id, bidderId: req.auth!.userId, amountPkr: new Prisma.Decimal(input.amountPkr) } });
-    return tx.auction.update({
-      where: { id: auction.id },
-      data: { currentBidPkr: new Prisma.Decimal(input.amountPkr) },
-    });
+  const result = await placeAuctionBid(String(req.params.id), { id: req.auth!.userId, role: req.auth!.role, status: "ACTIVE" }, input.amountPkr);
+  if (!result) throw new AppError(404, "AUCTION_NOT_FOUND", "Auction not found");
+  req.app.get("io")?.to(`auction:${req.params.id}`).emit("auction:bid-accepted", {
+    auctionId: result.id,
+    amountPkr: result.currentBidPkr?.toString(),
+    bidderId: req.auth!.userId,
+  });
+  req.app.get("io")?.to(`auction:${req.params.id}`).emit("auction:updated", {
+    auctionId: result.id,
+    currentBidPkr: result.currentBidPkr?.toString(),
   });
   res.status(201).json({ success: true, data: serializeAuction(result), message: "Bid accepted" });
 });
@@ -116,31 +115,4 @@ function serializeAuction(auction: any) {
     minimumIncrementPkr: auction.minimumIncrementPkr?.toString(),
     quantity: auction.quantity?.toString(),
   };
-}
-
-async function finalizeExpiredAuctions() {
-  const expired = await prisma.auction.findMany({ where: { status: { in: ["LIVE", "SCHEDULED"] }, endsAt: { lte: new Date() } }, include: { bids: { orderBy: { amountPkr: "desc" }, take: 1 }, product: true } });
-  for (const auction of expired) {
-    await prisma.$transaction(async (tx) => {
-      const locked = await tx.auction.updateMany({ where: { id: auction.id, status: { in: ["LIVE", "SCHEDULED"] } }, data: { status: "COMPLETED", winnerId: auction.bids[0]?.bidderId || null } });
-      if (locked.count !== 1) return;
-      await tx.product.update({ where: { id: auction.productId }, data: { reservedStock: { decrement: auction.quantity }, ...(auction.bids[0] ? { stock: { decrement: auction.quantity } } : {}) } });
-      if (auction.bids[0]) {
-        await tx.order.create({
-          data: {
-            buyerId: auction.bids[0].bidderId,
-            auctionId: auction.id,
-            status: "PENDING",
-            subtotalPkr: auction.bids[0].amountPkr.mul(auction.quantity),
-            buyerName: "",
-            buyerPhone: "",
-            deliveryAddress: "",
-            paymentMethod: "CASH_ON_DELIVERY",
-            items: { create: { productId: auction.productId, quantity: auction.quantity, unitPricePkr: auction.bids[0].amountPkr } },
-            invoice: { create: { invoiceNumber: `AN-AUC-${auction.id.slice(-8).toUpperCase()}`, totalPkr: auction.bids[0].amountPkr.mul(auction.quantity) } },
-          },
-        });
-      }
-    });
-  }
 }

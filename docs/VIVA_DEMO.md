@@ -13,3 +13,10 @@
 11. Open Messages and send a persistent real-time private message.
 
 Use the existing local `DEMO_PASSWORD` environment value. Do not display or commit the password.
+
+Verified browser result:
+- Created auction: `Viva Wheat Auction`
+- Live highest bid progressed from PKR 100 to PKR 110 to PKR 120.
+- Buyer2 won with a quantity of 2 KG.
+- Winner order subtotal: PKR 240.
+- Buyer/farmer messages persisted across refresh.

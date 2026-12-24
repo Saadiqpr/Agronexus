@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { LayoutDashboard, LogOut, Package, ShoppingBag, ShoppingCart, Sprout, Wheat } from "lucide-react";
 import { Gavel, MessageCircle } from "lucide-react";
+import { NotificationBell } from "@/components/notification-bell";
 import { useAuth } from "@/providers/auth-provider";
 
 export default function DashboardPage() {
@@ -28,6 +29,7 @@ export default function DashboardPage() {
         <button onClick={async () => { await logout(); router.replace("/login"); }} className="absolute bottom-6 flex items-center gap-3 px-4 text-sm text-slate-500"><LogOut size={18} /> Logout</button>
       </aside>
       <section className="p-6 md:ml-64 md:p-10">
+        <div className="mb-5 flex justify-end"><NotificationBell /></div>
         <button className="mb-5 md:hidden" onClick={async()=>{await logout(); router.replace("/login")}}>Sign out</button>
         {user.role==="FARMER"?<Farms/>:<><header><p className="text-sm text-slate-500">{user.role} workspace</p><h1 className="mt-1 text-3xl font-semibold">Welcome to AgroNexus</h1></header>
         <div className="mt-8 grid gap-5 md:grid-cols-3">
